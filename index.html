@@ -7,30 +7,21 @@
     body { margin: 0; overflow: hidden; font-family: sans-serif; }
     #ui {
       position: absolute; top: 15px; left: 15px; color: white;
-      background: rgba(0,0,0,0.6); padding: 12px 16px; border-radius: 8px;
-      pointer-events: none;
+      background: rgba(0,0,0,0.65); padding: 12px 16px; border-radius: 8px;
+      pointer-events: none; line-height: 1.5;
     }
   </style>
 </head>
 <body>
   <div id="ui">
     <b>Roblox Ragdoll Arena</b><br>
-    WASD — движение | Пробел — прыжок | Клик / E — удар (запустить рэгдолл)<br>
+    WASD / Стрелки — движение | Пробел — прыжок | Клик / E — удар<br>
     Сбито ботов: <span id="score">0</span>
   </div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com",
-        "cannon-es": "https://unpkg.com"
-      }
-    }
-  </script>
-
   <script type="module">
-    import * as THREE from 'three';
-    import * as CANNON from 'cannon-es';
+    import * as THREE from 'https://esm.sh';
+    import * as CANNON from 'https://esm.sh';
 
     // Сцена и камера
     const scene = new THREE.Scene();
@@ -40,8 +31,15 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
 
+    // Адаптация под размер окна
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
     // Свет
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
     const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
     dirLight.position.set(10, 20, 10);
     scene.add(dirLight);
@@ -60,6 +58,10 @@
     );
     groundMesh.position.y = -0.5;
     scene.add(groundMesh);
+
+    // Сетка на полу для ориентира
+    const grid = new THREE.GridHelper(50, 25, 0x2e7d32, 0x388e3c);
+    scene.add(grid);
 
     // Утилита создания блока (физика + графика)
     function createPart(w, h, d, mass, color, pos) {
@@ -93,7 +95,6 @@
 
       parts.push(torso, head, leftArm, rightArm, leftLeg, rightLeg);
 
-      // Суставы рэгдолла
       const joints = [
         new CANNON.ConeTwistConstraint(torso.body, head.body, { pivotA: new CANNON.Vec3(0, 0.75, 0), pivotB: new CANNON.Vec3(0, -0.45, 0), angle: 0.6 }),
         new CANNON.ConeTwistConstraint(torso.body, leftArm.body, { pivotA: new CANNON.Vec3(-0.85, 0.5, 0), pivotB: new CANNON.Vec3(0, 0.5, 0), angle: 1.2 }),
@@ -128,7 +129,6 @@
           bot.isRagdoll = true;
           const dir = bot.torso.body.position.vsub(player.body.position);
           dir.normalize();
-          // Мощный импульс, запускающий рэгдолл в полет
           bot.torso.body.applyImpulse(new CANNON.Vec3(dir.x * 45, 25, dir.z * 45));
           if (!bot.scored) {
             bot.scored = true;
@@ -159,11 +159,16 @@
         player.body.velocity.y = 10;
       }
 
-      // Синхронизация игрока
+      // Если игрок упал за край арены — возвращаем на центр
+      if (player.body.position.y < -10) {
+        player.body.position.set(0, 5, 0);
+        player.body.velocity.set(0, 0, 0);
+      }
+
       player.mesh.position.copy(player.body.position);
       player.mesh.quaternion.copy(player.body.quaternion);
 
-      // Поведение ботов (идут к игроку, пока не сбиты)
+      // Поведение ботов
       bots.forEach(bot => {
         if (!bot.isRagdoll) {
           const toPlayer = player.body.position.vsub(bot.torso.body.position);
@@ -173,7 +178,6 @@
             bot.torso.body.velocity.x = toPlayer.x * 4;
             bot.torso.body.velocity.z = toPlayer.z * 4;
           }
-          // Удерживаем бота вертикально до удара
           bot.torso.body.quaternion.setFromEuler(0, Math.atan2(toPlayer.x, toPlayer.z), 0);
         }
         bot.parts.forEach(p => {
@@ -182,7 +186,6 @@
         });
       });
 
-      // Камера
       camera.position.set(player.mesh.position.x, player.mesh.position.y + 6, player.mesh.position.z + 11);
       camera.lookAt(player.mesh.position);
 
