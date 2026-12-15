@@ -3,39 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Roblox City</title>
+<title>Roblox Town</title>
 <style>
 body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;user-select:none;touch-action:none}
-#ui{position:absolute;top:10px;left:10px;color:#fff;background:rgba(0,0,0,.75);padding:6px 10px;border-radius:8px;pointer-events:none;font-size:12px;z-index:10}
-#star{position:absolute;top:92px;right:14px;color:#ffeb3b;font-size:34px;line-height:1;display:none;text-shadow:0 0 8px #ff9800;pointer-events:none;z-index:20}
+#ui{position:absolute;top:10px;left:10px;color:#fff;background:rgba(0,0,0,.75);padding:7px 11px;border-radius:8px;pointer-events:none;font-size:12px;z-index:10}
 #hpBox{position:absolute;top:10px;right:10px;width:130px;background:rgba(0,0,0,.75);padding:6px;border-radius:8px;color:#fff;font-weight:bold;font-size:12px;z-index:10;pointer-events:none}
-#hpBg{width:100%;height:9px;background:#424242;border-radius:4px;overflow:hidden;margin-top:3px}#hpBar{width:100%;height:100%;background:#4caf50}
-#fsBtn{position:absolute;top:56px;right:10px;background:rgba(0,0,0,.75);color:#fff;border:1px solid #999;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:bold;cursor:pointer;z-index:20}
+#hpBg{width:100%;height:9px;background:#424242;border-radius:4px;overflow:hidden;margin-top:3px}
+#hpBar{width:100%;height:100%;background:#4caf50;transition:.15s}
 #flash{position:absolute;inset:0;background:rgba(255,0,0,.35);opacity:0;pointer-events:none;transition:.2s;z-index:5}
-#note,#robBox{position:absolute;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#ffeb3b;padding:6px 14px;border-radius:8px;font-weight:bold;pointer-events:none;z-index:20;text-align:center}
-#note{top:62px;opacity:0;transition:.3s}#robBox{top:42%;width:180px;font-size:12px;display:none}#robBg{width:100%;height:7px;background:#333;margin-top:4px}#robBar{width:0;height:100%;background:#ffeb3b}
-#talkPrompt{position:absolute;top:58%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;padding:5px 12px;border-radius:6px;font-size:13px;font-weight:bold;display:none;pointer-events:none;z-index:15}
-#dialogBox{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);width:85%;max-width:400px;background:rgba(15,23,42,.92);border:2px solid #ffeb3b;border-radius:10px;padding:10px;color:#fff;display:none;z-index:25}
-#shopModal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:260px;background:rgba(15,23,42,.96);border:2px solid #69f0ae;border-radius:12px;padding:12px;color:#fff;display:none;z-index:30;text-align:center}
-.sBtn{width:100%;padding:8px;margin-top:7px;background:#1e293b;color:#fff;border:1px solid #69f0ae;border-radius:7px;font-weight:bold;cursor:pointer}
-#cross{position:absolute;top:50%;left:50%;width:9px;height:9px;background:#fff;border:2px solid #000;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#note{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#ffeb3b;padding:6px 14px;border-radius:8px;font-weight:bold;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+#cross{position:absolute;top:50%;left:50%;width:10px;height:10px;background:#fff;border:2px solid #000;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 #bar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:15;flex-wrap:wrap;justify-content:center}
-.slot{padding:5px 7px;background:rgba(0,0,0,.75);color:#fff;border:2px solid #777;border-radius:6px;font-weight:bold;cursor:pointer;font-size:11px}.slot.act{border-color:#ffeb3b;background:rgba(255,235,59,.25)}.slot.lock{opacity:.45}
-#joy{position:absolute;bottom:60px;left:15px;width:90px;height:90px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);border-radius:50%;z-index:15}#stick{position:absolute;top:25px;left:25px;width:40px;height:40px;background:rgba(255,255,255,.75);border-radius:50%}
-#mBtns{position:absolute;bottom:60px;right:15px;display:flex;flex-direction:column;gap:8px;z-index:15}.mBtn{width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;color:#fff;font-weight:bold;font-size:10px;display:flex;align-items:center;justify-content:center}
+.slot{padding:5px 8px;background:rgba(0,0,0,.75);color:#fff;border:2px solid #777;border-radius:6px;font-weight:bold;cursor:pointer;font-size:11px}
+.slot.act{border-color:#ffeb3b;background:rgba(255,235,59,.25)}
+.slot.lock{opacity:.45}
+#joy{position:absolute;bottom:60px;left:15px;width:90px;height:90px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);border-radius:50%;z-index:15}
+#stick{position:absolute;top:25px;left:25px;width:40px;height:40px;background:rgba(255,255,255,.75);border-radius:50%}
+#mBtns{position:absolute;bottom:60px;right:15px;display:flex;flex-direction:column;gap:8px;z-index:15}
+.mBtn{width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;color:#fff;font-weight:bold;font-size:10px;display:flex;align-items:center;justify-content:center}
 @media(min-width:900px) and (pointer:fine){#joy,#mBtns{display:none}}
 </style>
 </head>
 <body>
 <div id="flash"></div><div id="note"></div><div id="cross"></div>
-<div id="robBox">УГРОЗА ДИРЕКТОРУ...<div id="robBg"><div id="robBar"></div></div></div>
-<div id="talkPrompt">[F] Действие</div><div id="dialogBox"><b id="dName" style="color:#ffeb3b"></b><div id="dText"></div></div>
-<div id="shopModal"><b style="color:#69f0ae">🛒 МАГАЗИН</b><button class="sBtn" id="buyMed">❤️ Аптечка — $1 000</button><button class="sBtn" id="buySht">🔫 Дробовик — $25 000</button><button class="sBtn" id="closeShop" style="border-color:#999">Закрыть [F]</button></div>
-<div id="ui"><b>Roblox Город</b> | Киллы: <span id="score">0</span> | <b id="moneyTxt" style="color:#69f0ae">$0</b><br><span style="font-size:11px">1-Кулаки, 2..6-Оружие, F-действие, M-экран</span></div>
-<div id="hpBox">HP: <span id="hpTxt">100</span><div id="hpBg"><div id="hpBar"></div></div></div><button id="fsBtn">⛶ Полный экран</button><div id="star">★</div>
-<div id="bar"><div class="slot act" id="w0">1.Кулаки</div><div class="slot" id="w1">2.Меч</div><div class="slot lock" id="w2">3.Пистолет(2)</div><div class="slot lock" id="w3">4.Узи(5)</div><div class="slot lock" id="w4">5.Дробовик(9)</div><div class="slot lock" id="w5">6.Бластер(14)</div></div>
-<div id="joy"><div id="stick"></div></div><div id="mBtns"><div class="mBtn" id="bTalk">ДЕЙСТВ.</div><div class="mBtn" id="bHit">УДАР</div><div class="mBtn" id="bJmp">ПРЫЖОК</div></div>
-<script src="https://unpkg.com"></script>
-<script src="game.js"></script>
+<div id="ui"><b>Roblox Городок</b> | Киллы: <span id="score">0</span><div style="font-size:11px;opacity:.85">WASD-ходьба, ПКМ-обзор, ЛКМ/E-удар, 1..5-оружие</div></div>
+<div id="hpBox">HP: <span id="hpTxt">100</span><div id="hpBg"><div id="hpBar"></div></div></div>
+<div id="bar">
+<div class="slot act" id="w0">1.Меч</div>
+<div class="slot lock" id="w1">2.Пистолет(2)</div>
+<div class="slot lock" id="w2">3.Узи(5)</div>
+<div class="slot lock" id="w3">4.Дробовик(9)</div>
+<div class="slot lock" id="w4">5.Бластер(14)</div>
+</div>
+<div id="joy"><div id="stick"></div></div>
+<div id="mBtns"><div class="mBtn" id="bHit">УДАР</div><div class="mBtn" id="bJmp">ПРЫЖОК</div></div>
+<script src="https://cloudflare.com"></script>
+<script>
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x87ceeb);sc.fog=new THREE.Fog(0x87ceeb,50,130);
+const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000);cam.rotation.order='YXZ';sc.add(cam);
+const ren=new THREE.WebGLRenderer({antialialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
+onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);};
+sc.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(30,50,30);sc.add(dl);
+const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m;};
+
+sc.add(bx(110,1,110,0x4caf50,0,-.5,0),bx(8,.05,104,0x757575,0,.02,0),bx(104,.05,8,0x757575,0,.02,0));
+const cols=[];
+function house(x,z,c1,c2){
+sc.add(bx(8,5,8,c1,x,2.5,z),bx(9,1.2,9,c2,x,5.6,z),bx(1.8,3,.2,0x4e342e,x,1.5,z+4.05));
+cols.push({x,z,rx:4.6,rz:4.6});
+}
+house(-18,-18,0xa1887f,0xc62828);house(18,-18,0xffe0b2,0x1565c0);
+house(-18,18,0xffe0b2,0x1565c0);house(18,18,0xa1887f,0xc62828);
+house(-36,-18,0xa1887f,0xc62828);house(36,-18,0xffe0b2,0x1565c0);
+house(-36,18,0xffe0b2,0x1565c0);house(36,18,0xa1887f,0xc62828);
+
+function tree(x,z){sc.add(bx(1.2,4,1.2,0x5d4037,x,2,z),bx(4.5,3.8,4.5,0x2e7d32,x,5.5,z));cols.push({x,z,rx:1.2,rz:1.2});}
+tree(-42,-42);tree(42,-42);tree(-42,42);tree(42,42);tree(-44,0);tree(44,0);tree(0,-44);tree(0,44);
+
+const req=[0,2,5,9,14],nm=['1.Меч','2.Пистолет','3.Узи','4.Дробовик','5.Бластер'];
+const wp=new THREE.Group();wp.position.set(.55,-.45,-.7);cam.add(wp);
+const w0=new THREE.Group(),w1=new THREE.Group(),w2=new THREE.Group(),w3=new THREE.Group(),w4=new THREE.Group();
+w0.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.14,1.35,.05,0xe0e0e0,0,.95,-.25));
+w1.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.14,.16,.55,0x616161,0,.2,-.35));
+w2.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.18,.22,.65,0x37474f,0,.2,-.35));
+w3.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.18,.22,.95,0x5d4037,0,.18,-.45));
+w4.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.24,.3,.75,0x1565c0,0,.15,-.25));
+const wm=[w0,w1,w2,w3,w4];
+wm.forEach((m,i)=>{m.visible=i===0;wp.add(m);});
+
+let cw=0,scr=0;
+function setW(i){
+if(i<0||i>4||scr<req.at(i))return;
+cw=i;wm.forEach((m,x)=>m.visible=x===i);
+for(let x=0;x<5;x++){const e=document.getElementById('w'+x);e.className='slot'+(scr<req.at(x)?' lock':'')+(x===i?' act':'');}
+}
+for(let i=0;i<5;i++)document.getElementById('w'+i).onclick=()=>setW(i);
+function addK(){
+scr++;document.getElementById('score').textContent=scr;
+for(let i=1;i<5;i++)if(scr===req.at(i)){const e=document.getElementById('w'+i);e.textContent=nm.at(i);e.classList.remove('lock');setW(i);const n=document.getElementById('note');n.textContent='Открыто: '+nm.at(i);n.style.opacity=1;setTimeout(()=>n.style.opacity=0,2000);}
+}
+
+const pP=new THREE.Vector3(0,0,12);
+let hp=100,vY=0,vX=0,vZ=0,gr=true,yw=0,pt=0,sw=0,rmb=false,fh=false;
+function setHp(v){
+hp=Math.max(0,Math.min(100,v));document.getElementById('hpTxt').textContent=hp;
+const b=document.getElementById('hpBar');b.style.width=hp+'%';b.style.background=hp>50?'#4caf50':hp>25?'#ff9800':'#f44336';
+if(hp<=0){pP.set(0,3,12);vX=vY=vZ=0;setHp(100);}
+}
+
+oncontextmenu=e=>e.preventDefault();
+onmousedown=e=>{if(e.target.closest('#bar,#joy,#mBtns'))return;if(e.button===2)rmb=true;if(e.button===0){fh=true;hit();}};
+onmouseup=e=>{if(e.button===2)rmb=false;if(e.button===0)fh=false;};
+onmousemove=e=>{if(rmb){yw-=e.movementX*.004;pt=Math.max(-1.4,Math.min(1.4,pt-e.movementY*.004));}};
+
+let jX=0,jY=0,jI=null,lI=null,lx=0,ly=0;
+const joy=document.getElementById('joy'),stk=document.getElementById('stick');
+joy.ontouchstart=e=>{e.stopPropagation();jI=e.changedTouches.item(0).identifier;};
+joy.ontouchmove=e=>{e.stopPropagation();for(const t of e.changedTouches)if(t.identifier===jI){const r=joy.getBoundingClientRect(),dx=t.clientX-(r.left+45),dy=t.clientY-(r.top+45),d=Math.min(25,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);jX=Math.cos(a)*(d/25);jY=Math.sin(a)*(d/25);stk.style.transform=`translate(${jX*25}px,${jY*25}px)`;}};
+joy.ontouchend=e=>{for(const t of e.changedTouches)if(t.identifier===jI){jI=null;jX=jY=0;stk.style.transform='';}};
+ren.domElement.ontouchstart=e=>{const t=e.changedTouches.item(0);lI=t.identifier;lx=t.clientX;ly=t.clientY;};
+ren.domElement.ontouchmove=e=>{for(const t of e.changedTouches)if(t.identifier===lI){yw-=(t.clientX-lx)*.006;pt=Math.max(-1.4,Math.min(1.4,pt-(t.clientY-ly)*.006));lx=t.clientX;ly=t.clientY;}};
+document.getElementById('bHit').ontouchstart=e=>{e.stopPropagation();fh=true;hit();};
+document.getElementById('bHit').ontouchend=e=>{e.stopPropagation();fh=false;};
+document.getElementById('bJmp').ontouchstart=e=>{e.stopPropagation();if(gr){vY=12;gr=false;}};
+
+const bots=[],shots=[];
+function spw(x,z){
+const g=new THREE.Group();g.position.set(x,0,z);
+const torso=bx(1.2,1.4,.6,0x2e7d32,0,1.9,0),head=bx(.8,.8,.8,0xffeb3b,0,3.05,0);
+const lA=bx(.5,1.3,.5,0x2e7d32,-.9,1.9,0),rA=bx(.5,1.3,.5,0x2e7d32,.9,1.9,0);
+const lL=bx(.55,1.2,.55,0x4e342e,-.32,.6,0),rL=bx(.55,1.2,.55,0x4e342e,.32,.6,0);
+const ps=[torso,head,lA,rA,lL,rL];ps.forEach(p=>g.add(p));
+const hG=new THREE.Group();hG.position.set(0,4.05,0);hG.visible=false;
+const hF=new THREE.Mesh(new THREE.PlaneGeometry(1.34,.12),new THREE.MeshBasicMaterial({color:0x4caf50,side:THREE.DoubleSide}));hF.position.z=.01;
+hG.add(new THREE.Mesh(new THREE.PlaneGeometry(1.4,.18),new THREE.MeshBasicMaterial({color:0x222222,side:THREE.DoubleSide})),hF);
+g.add(hG);sc.add(g);
+bots.push({g,torso,lA,rA,lL,rL,hG,hF,hp:100,rag:ps.map(m=>({m,v:new THREE.Vector3(),rv:new THREE.Vector3()})),ang:false,dead:false,cd:0,off:Math.random()*10});
+}
+spw(-8,-8);spw(8,-8);spw(-8,8);spw(8,8);spw(-25,-10);spw(25,10);spw(0,-25);spw(0,25);
+
+function uHp(b){b.hG.visible=b.hp<100;const r=Math.max(0,b.hp/100);b.hF.scale.x=Math.max(.001,r);b.hF.position.x=-(1-r)*.67;b.hF.material.color.setHex(r>.5?0x4caf50:0xf44336);}
+function dmg(b,d,dir,pw){
+if(b.dead)return;b.ang=true;b.torso.material.color.setHex(0xd32f2f);b.hp-=d;uHp(b);
+if(b.hp>0)b.g.position.addScaledVector(dir,1.5);
+else{
+b.dead=true;b.g.remove(b.hG);
+b.rag.forEach(p=>{const w=new THREE.Vector3();p.m.getWorldPosition(w);b.g.remove(p.m);p.m.position.copy(w);sc.add(p.m);p.v.set(dir.x*pw+(Math.random()-.5)*6,15+Math.random()*8,dir.z*pw+(Math.random()-.5)*6);p.rv.set((Math.random()-.5)*16,(Math.random()-.5)*16,(Math.random()-.5)*16);});
+addK();
+setTimeout(()=>{b.rag.forEach(p=>sc.remove(p.m));spw((Math.random()-.5)*70,(Math.random()-.5)*70);},7000);
+}
+}
+
+const ks={};
+onkeydown=e=>{ks[e.code]=true;if(e.code==='KeyE')hit();if(e.code.startsWith('Digit'))setW(+e.code.slice(5)-1);};
+onkeyup=e=>{ks[e.code]=false;};
+
+  }
+loop();
+</script>
 </body>
 </html>
