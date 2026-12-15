@@ -34,11 +34,13 @@ body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;user-sel
 <div class="slot lock" id="w2">3.Узи(5)</div>
 <div class="slot lock" id="w3">4.Дробовик(9)</div>
 <div class="slot lock" id="w4">5.Бластер(14)</div>
-</div>
-<div id="joy"><div id="stick"></div></div>
-<div id="mBtns"><div class="mBtn" id="bHit">УДАР</div><div class="mBtn" id="bJmp">ПРЫЖОК</div></div>
-<script src="https://cloudflare.com"></script>
 <script>
+const s = document.createElement('script');
+s.src = ['https:', '', 'https://cloudflare.com', 'ajax', 'libs', 'three.js', 'r128', 'three.min.js'].join('/');
+document.head.appendChild(s);
+</script>
+  
+
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x87ceeb);sc.fog=new THREE.Fog(0x87ceeb,50,130);
 const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000);cam.rotation.order='YXZ';sc.add(cam);
 const ren=new THREE.WebGLRenderer({antialialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
