@@ -5,15 +5,17 @@
   <title>Roblox Ragdoll FPS</title>
   <style>
     body { margin: 0; overflow: hidden; font-family: sans-serif; background: #87ceeb; user-select: none; }
-    #ui { position: absolute; top: 15px; left: 15px; color: #fff; background: rgba(0,0,0,0.7); padding: 10px 15px; border-radius: 8px; pointer-events: none; z-index: 10; }
+    #ui { position: absolute; top: 15px; left: 15px; color: #fff; background: rgba(0,0,0,0.7); padding: 10px 15px; border-radius: 8px; pointer-events: none; z-index: 10; line-height: 1.4; }
     #cross { position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; background: #fff; border: 2px solid #000; border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }
-    #overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px; font-weight: bold; cursor: pointer; z-index: 20; }
   </style>
 </head>
 <body>
-  <div id="overlay">Кликните по экрану, чтобы играть</div>
   <div id="cross"></div>
-  <div id="ui"><b>Roblox Ragdoll FPS</b><br>WASD — ход | Пробел — прыжок | ЛКМ/E — удар<br>Сбито ботов: <span id="score">0</span></div>
+  <div id="ui">
+    <b>Roblox Ragdoll FPS</b><br>
+    WASD — ход | ПКМ (зажать) или ←/→ — обзор | Пробел — прыжок | ЛКМ / E — удар<br>
+    1-й удар злит бота, 2-й запускает рэгдолл | Сбито: <span id="score">0</span>
+  </div>
 
   <script>
     const s = document.createElement('script');
@@ -49,12 +51,17 @@
       weapon.add(box(0.28, 0.28, 0.8, 0xffeb3b, 0, 0, 0.1), box(0.12, 0.35, 0.12, 0x3e2723, 0, 0.1, -0.25), box(0.32, 0.08, 0.16, 0xffc107, 0, 0.25, -0.25), box(0.14, 1.35, 0.05, 0xe0e0e0, 0, 0.95, -0.25));
 
       const playerPos = new THREE.Vector3(0, 0, 10);
-      let velY = 0, onGround = true, yaw = 0, pitch = 0, score = 0, swing = 0;
+      let velY = 0, velX = 0, velZ = 0, onGround = true, yaw = 0, pitch = 0, score = 0, swing = 0, rmbDown = false;
 
-      const overlay = document.getElementById('overlay');
-      overlay.onclick = () => document.body.requestPointerLock();
-      document.onpointerlockchange = () => overlay.style.display = document.pointerLockElement === document.body ? 'none' : 'flex';
-      document.onmousemove = e => { if (document.pointerLockElement === document.body) { yaw -= e.movementX * 0.0025; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.0025)); } };
+      oncontextmenu = e => e.preventDefault();
+      onmousedown = e => { if (e.button === 2) rmbDown = true; if (e.button === 0) hit(); };
+      onmouseup = e => { if (e.button === 2) rmbDown = false; };
+      onmousemove = e => {
+        if (rmbDown) {
+          yaw -= e.movementX * 0.004;
+          pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.004));
+        }
+      };
 
       const bots = [];
       function spawnBot(x, z) {
@@ -68,14 +75,13 @@
           box(0.55, 1.2, 0.55, 0x1e88e5, 0.32, 0.6, 0)
         ];
         parts.forEach(p => g.add(p)); scene.add(g);
-        bots.push({ g, parts, rag: parts.map(m => ({ m, v: new THREE.Vector3(), rv: new THREE.Vector3() })), dead: false, off: Math.random() * 10 });
+        bots.push({ g, parts, rag: parts.map(m => ({ m, v: new THREE.Vector3(), rv: new THREE.Vector3() })), angry: false, dead: false, cd: 0, off: Math.random() * 10 });
       }
       for (let i = 0; i < 6; i++) spawnBot((Math.random() - 0.5) * 24, (Math.random() - 0.5) * 24 - 6);
 
       const keys = {};
       onkeydown = e => { keys[e.code] = true; if (e.code === 'KeyE') hit(); };
       onkeyup = e => keys[e.code] = false;
-      onmousedown = () => { if (document.pointerLockElement === document.body) hit(); };
 
       function hit() {
         if (swing > 0.2) return;
@@ -84,16 +90,24 @@
         bots.forEach(b => {
           if (b.dead) return;
           const to = new THREE.Vector3().subVectors(b.g.position, playerPos); to.y = 0;
-          if (to.length() < 5.2 && dir.dot(to.normalize()) > 0.45) {
-            b.dead = true;
-            b.rag.forEach(p => {
-              const wp = new THREE.Vector3(); p.m.getWorldPosition(wp);
-              b.g.remove(p.m); p.m.position.copy(wp); scene.add(p.m);
-              p.v.set(dir.x * (22 + Math.random() * 10) + (Math.random() - 0.5) * 6, 15 + Math.random() * 8, dir.z * (22 + Math.random() * 10) + (Math.random() - 0.5) * 6);
-              p.rv.set((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16);
-            });
-            document.getElementById('score').textContent = ++score;
-            setTimeout(() => { b.rag.forEach(p => scene.remove(p.m)); spawnBot((Math.random() - 0.5) * 26, (Math.random() - 0.5) * 26); }, 3000);
+          if (to.length() < 5.5 && dir.dot(to.normalize()) > 0.4) {
+            if (!b.angry) {
+              // Первый удар злит бота и отталкивает его
+              b.angry = true;
+              b.parts[0].material.color.setHex(0x8e24aa);
+              b.g.position.addScaledVector(dir, 1.8);
+            } else {
+              // Второй удар превращает бота в рэгдолл
+              b.dead = true;
+              b.rag.forEach(p => {
+                const wp = new THREE.Vector3(); p.m.getWorldPosition(wp);
+                b.g.remove(p.m); p.m.position.copy(wp); scene.add(p.m);
+                p.v.set(dir.x * (22 + Math.random() * 10) + (Math.random() - 0.5) * 6, 15 + Math.random() * 8, dir.z * (22 + Math.random() * 10) + (Math.random() - 0.5) * 6);
+                p.rv.set((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16);
+              });
+              document.getElementById('score').textContent = ++score;
+              setTimeout(() => { b.rag.forEach(p => scene.remove(p.m)); spawnBot((Math.random() - 0.5) * 26, (Math.random() - 0.5) * 26); }, 3000);
+            }
           }
         });
       }
@@ -102,16 +116,23 @@
       function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
+
+        if (keys['ArrowLeft']) yaw += 2.2 * dt;
+        if (keys['ArrowRight']) yaw -= 2.2 * dt;
         camera.rotation.set(pitch, yaw, 0);
 
         const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
         const rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
         const move = new THREE.Vector3();
-        if (keys['KeyW'] || keys['ArrowUp']) move.add(fwd);
-        if (keys['KeyS'] || keys['ArrowDown']) move.sub(fwd);
-        if (keys['KeyD'] || keys['ArrowRight']) move.add(rgt);
-        if (keys['KeyA'] || keys['ArrowLeft']) move.sub(rgt);
+        if (keys['KeyW']) move.add(fwd);
+        if (keys['KeyS']) move.sub(fwd);
+        if (keys['KeyD']) move.add(rgt);
+        if (keys['KeyA']) move.sub(rgt);
         if (move.lengthSq() > 0) { playerPos.addScaledVector(move.normalize(), 11 * dt); weapon.position.y = -0.45 + Math.sin(clock.elapsedTime * 12) * 0.025; }
+
+        // Отдача от ударов ботов
+        playerPos.x += velX * dt; playerPos.z += velZ * dt;
+        velX *= 0.88; velZ *= 0.88;
 
         if (swing > 0) { const s = Math.sin(swing * Math.PI); weapon.rotation.set(-s * 1.4, 0, s * 0.6); swing -= dt * 4.5; }
         else weapon.rotation.set(0, 0, 0);
@@ -124,12 +145,22 @@
 
         bots.forEach(b => {
           if (!b.dead) {
-            const to = new THREE.Vector3().subVectors(playerPos, b.g.position); to.y = 0;
-            if (to.length() > 2.2) {
-              to.normalize(); b.g.position.addScaledVector(to, 4.5 * dt); b.g.rotation.y = Math.atan2(to.x, to.z);
-              const t = clock.elapsedTime * 10 + b.off;
-              b.parts[4].rotation.x = Math.sin(t) * 0.6; b.parts[5].rotation.x = -Math.sin(t) * 0.6;
-              b.parts[2].rotation.x = -Math.sin(t) * 0.6; b.parts[3].rotation.x = Math.sin(t) * 0.6;
+            if (b.angry) {
+              const to = new THREE.Vector3().subVectors(playerPos, b.g.position); to.y = 0;
+              const d = to.length();
+              to.normalize();
+              b.g.rotation.y = Math.atan2(to.x, to.z);
+              if (d > 2.2) {
+                b.g.position.addScaledVector(to, 6 * dt);
+                const t = clock.elapsedTime * 12 + b.off;
+                b.parts[4].rotation.x = Math.sin(t) * 0.7; b.parts[5].rotation.x = -Math.sin(t) * 0.7;
+                b.parts[2].rotation.x = -Math.sin(t) * 0.7; b.parts[3].rotation.x = Math.sin(t) * 0.7;
+              } else if (b.cd <= 0) {
+                // Ответный удар бота отбрасывает игрока
+                velX = to.x * 16; velZ = to.z * 16; velY = 5; onGround = false;
+                b.cd = 1.2;
+              }
+              if (b.cd > 0) b.cd -= dt;
             }
           } else {
             b.rag.forEach(p => {
