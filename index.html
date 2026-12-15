@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Roblox City: Police Heist</title>
+<title>Roblox City: Police & Arrests</title>
 <style>
 body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;user-select:none;touch-action:none}
 #ui{position:absolute;top:10px;left:10px;color:#fff;background:rgba(0,0,0,.78);padding:7px 11px;border-radius:8px;pointer-events:none;font-size:12px;z-index:10;line-height:1.4}
-#star{color:#ffeb3b;font-size:28px;line-height:1;display:none;text-shadow:0 0 8px #ff9800;margin-bottom:2px}
+#star{position:absolute;top:92px;right:14px;color:#ffeb3b;font-size:34px;line-height:1;display:none;text-shadow:0 0 10px #ff9800,0 2px 4px #000;pointer-events:none;z-index:20}
 #moneyTxt{color:#69f0ae;font-weight:bold}
 #hpBox{position:absolute;top:10px;right:10px;width:135px;background:rgba(0,0,0,.75);padding:6px;border-radius:8px;color:#fff;font-weight:bold;font-size:12px;z-index:10;pointer-events:none}
 #hpBg{width:100%;height:10px;background:#424242;border-radius:4px;overflow:hidden;margin-top:3px}
@@ -15,13 +15,15 @@ body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;user-sel
 #fsBtn{position:absolute;top:58px;right:10px;background:rgba(0,0,0,.75);color:#fff;border:1px solid #999;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:bold;cursor:pointer;z-index:20}
 #flash{position:absolute;inset:0;background:rgba(255,0,0,.35);opacity:0;pointer-events:none;transition:.2s;z-index:5}
 #note{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.88);color:#ffeb3b;padding:6px 14px;border-radius:8px;font-weight:bold;opacity:0;transition:.3s;pointer-events:none;z-index:20;text-align:center}
-#robBox{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:180px;background:rgba(0,0,0,.8);padding:6px;border-radius:6px;color:#ffeb3b;font-size:12px;font-weight:bold;text-align:center;display:none;pointer-events:none;z-index:20}
+#robBox{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:190px;background:rgba(0,0,0,.82);padding:6px;border-radius:6px;color:#ffeb3b;font-size:12px;font-weight:bold;text-align:center;display:none;pointer-events:none;z-index:20}
 #robBg{width:100%;height:8px;background:#333;border-radius:4px;overflow:hidden;margin-top:4px}
 #robBar{width:0%;height:100%;background:#ffeb3b}
-#talkPrompt{position:absolute;top:58%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:5px 12px;border-radius:6px;font-size:13px;display:none;pointer-events:none;z-index:15}
+#talkPrompt{position:absolute;top:58%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;padding:6px 13px;border-radius:6px;font-size:13px;font-weight:bold;display:none;pointer-events:none;z-index:15}
 #dialogBox{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);width:85%;max-width:420px;background:rgba(15,23,42,.92);border:2px solid #ffeb3b;border-radius:10px;padding:10px 14px;color:#fff;display:none;z-index:25}
 #dName{color:#ffeb3b;font-weight:bold;font-size:13px;margin-bottom:4px}
 #dText{font-size:14px;line-height:1.35}
+#shopModal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:280px;background:rgba(15,23,42,.96);border:2px solid #69f0ae;border-radius:12px;padding:14px;color:#fff;display:none;z-index:30;text-align:center}
+.sBtn{width:100%;padding:9px;margin-top:8px;background:#1e293b;color:#fff;border:1px solid #69f0ae;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}
 #cross{position:absolute;top:50%;left:50%;width:10px;height:10px;background:#fff;border:2px solid #000;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 #bar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:15;flex-wrap:wrap;justify-content:center}
 .slot{padding:5px 8px;background:rgba(0,0,0,.75);color:#fff;border:2px solid #777;border-radius:6px;font-weight:bold;cursor:pointer;font-size:11px}
@@ -36,16 +38,22 @@ body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;user-sel
 </head>
 <body>
 <div id="flash"></div><div id="note"></div><div id="cross"></div>
-<div id="robBox">ОГРАБЛЕНИЕ ДИРЕКТОРА...<div id="robBg"><div id="robBar"></div></div></div>
-<div id="talkPrompt">[F] Поговорить</div>
+<div id="robBox">УГРОЗА ДИРЕКТОРУ...<div id="robBg"><div id="robBar"></div></div></div>
+<div id="talkPrompt">[F] Действие</div>
 <div id="dialogBox"><div id="dName">Житель</div><div id="dText">Привет!</div></div>
+<div id="shopModal">
+  <div style="color:#69f0ae;font-weight:bold;font-size:16px">🛒 МАГАЗИН В ЦЕНТРЕ</div>
+  <button class="sBtn" id="buyMed">❤️ Аптечка (100 HP) — $1 000</button>
+  <button class="sBtn" id="buySht">🔫 Дробовик — $25 000</button>
+  <button class="sBtn" id="closeShop" style="border-color:#999;margin-top:10px">Закрыть [F]</button>
+</div>
 <div id="ui">
-  <div id="star">★</div>
   <b>Roblox Город</b> | Киллы: <span id="score">0</span> | <span id="moneyTxt">$0</span>
-  <div style="font-size:11px;opacity:.85">1-Кулаки, 2..6-Оружие, F-чат, M-экран</div>
+  <div style="font-size:11px;opacity:.85">1-Кулаки, 2..6-Оружие, F-действие, M-экран</div>
 </div>
 <div id="hpBox">HP: <span id="hpTxt">100</span><div id="hpBg"><div id="hpBar"></div></div></div>
 <button id="fsBtn">⛶ Полный экран</button>
+<div id="star">★</div>
 <div id="bar">
 <div class="slot act" id="w0">1.Кулаки</div>
 <div class="slot" id="w1">2.Меч</div>
@@ -55,7 +63,7 @@ body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;user-sel
 <div class="slot lock" id="w5">6.Бластер(14)</div>
 </div>
 <div id="joy"><div id="stick"></div></div>
-<div id="mBtns"><div class="mBtn" id="bTalk">ЧАТ</div><div class="mBtn" id="bHit">УДАР</div><div class="mBtn" id="bJmp">ПРЫЖОК</div></div>
+<div id="mBtns"><div class="mBtn" id="bTalk">ДЕЙСТВ.</div><div class="mBtn" id="bHit">УДАР</div><div class="mBtn" id="bJmp">ПРЫЖОК</div></div>
 <script>
 const s=document.createElement('script');
 s.src=['https:','','unpkg.com','three@0.128.0','build','three.min.js'].join('/');
@@ -85,8 +93,7 @@ const n=document.getElementById('note');n.textContent=txt;n.style.opacity='1';
 clearTimeout(n.t);n.t=setTimeout(()=>n.style.opacity='0',2600);
 }
 
-  
- function init(){
+function init(){
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x87ceeb);sc.fog=new THREE.Fog(0x87ceeb,70,185);
 const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);cam.rotation.order='YXZ';sc.add(cam);
 const ren=new THREE.WebGLRenderer({antialialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
@@ -95,60 +102,30 @@ sc.add(new THREE.AmbientLight(0xffffff,0.75));
 const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(40,65,40);sc.add(dl);
 const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m;};
 
-// Огромная карта 150x150 и сеть дорог
 sc.add(bx(150,1,150,0x4caf50,0,-0.5,0),bx(9,0.05,140,0x616161,0,0.02,0),bx(140,0.05,9,0x616161,0,0.02,0),bx(140,0.05,7,0x616161,0,0.02,-32),bx(140,0.05,7,0x616161,0,0.02,32));
 const cols=[];
-function addHouse(x,z,c1=0xa1887f,c2=0xc62828){
-sc.add(bx(9,5.5,9,c1,x,2.75,z),bx(10,1.2,10,c2,x,6.1,z),bx(6.5,1,6.5,c2,x,7.2,z),bx(1.8,3,0.2,0x4e342e,x,1.5,z+4.55));
-cols.push({x,z,rx:5.1,rz:5.1});
-}
-[[-20,-16],[20,-16],[-20,16],[20,16],[-44,-16],[44,-16],[-44,16],[44,16],[-24,-50],[24,-50],[-28,50],[28,50],[-56,-46],[56,-46],[-56,46],[56,46]].forEach((p,i)=>addHouse(p[0],p[1],i%2?0xffe0b2:0xa1887f,i%2?0x1565c0:0xc62828));
 
-// Больница на севере (0, -56)
+function addOpenHouse(x,z,c1=0xa1887f,c2=0xc62828){
+sc.add(bx(9,0.15,9,0xd7ccc8,x,0.08,z),bx(10,1.1,10,c2,x,6.05,z),bx(6.5,1,6.5,c2,x,7.1,z));
+sc.add(bx(9,5.5,0.6,c1,x,2.75,z-4.2),bx(0.6,5.5,9,c1,x-4.2,2.75,z),bx(0.6,5.5,9,c1,x+4.2,2.75,z));
+sc.add(bx(3.1,5.5,0.6,c1,x-2.95,2.75,z+4.2),bx(3.1,5.5,0.6,c1,x+2.95,2.75,z+4.2),bx(2.8,2,0.6,c1,x,4.5,z+4.2));
+sc.add(bx(2.2,0.8,1.2,0x8d6e63,x-2.2,0.4,z-2.2),bx(1.8,0.6,3,0x1976d2,x+2.3,0.3,z-2));
+cols.push({x,z:z-4.2,rx:4.9,rz:0.7},{x:x-4.2,z,rx:0.7,rz:4.9},{x:x+4.2,z,rx:0.7,rz:4.9},{x:x-2.95,z:z+4.2,rx:1.9,rz:0.7},{x:x+2.95,z:z+4.2,rx:1.9,rz:0.7});
+}
+[[-22,-16],[22,-16],[-22,16],[22,16],[-46,-16],[46,-16],[-46,16],[46,16],[-24,-50],[24,-50],[-28,50],[28,50]].forEach((p,i)=>addOpenHouse(p[0],p[1],i%2?0xffe0b2:0xa1887f,i%2?0x1565c0:0xc62828));
+
+const shopPos=new THREE.Vector3(-12,0,0);
+sc.add(bx(8,0.2,8,0xeeeeee,-12,0.1,0),bx(8,5.5,0.6,0x2e7d32,-12,2.75,-3.7),bx(8,5.5,0.6,0x2e7d32,-12,2.75,3.7),bx(0.6,5.5,8,0x2e7d32,-15.7,2.75,0),bx(8.6,0.9,8.6,0x1b5e20,-12,5.9,0));
+sc.add(bx(0.8,1.3,5.5,0x8d6e63,-13.2,0.65,0),bx(0.4,1.2,4.5,0x69f0ae,-8.1,4.6,0));
+cols.push({x:-12,z:-3.7,rx:4.3,rz:0.7},{x:-12,z:3.7,rx:4.3,rz:0.7},{x:-15.7,z:0,rx:0.7,rz:4.3},{x:-13.2,z:0,rx:0.8,rz:3.1});
+
 sc.add(bx(18,8,11,0xffffff,0,4,-56),bx(19,0.8,12,0xe53935,0,8.4,-56),bx(3.4,0.9,0.3,0xf44336,0,5.5,-50.4),bx(0.9,3.4,0.3,0xf44336,0,5.5,-50.4),bx(3,3.5,0.2,0x81d4fa,0,1.75,-50.45));
 cols.push({x:0,z:-56,rx:9.6,rz:6.1});
 
-// Полицейский участок на юге (0, 54) с входом и кабинетом директора
+const safePos=new THREE.Vector3(-5.5,0,58),jailPos=new THREE.Vector3(0,0,52);
 sc.add(bx(18,0.2,14,0xcfd8dc,0,0.1,54),bx(18,0.8,14,0x0d47a1,0,7.4,54),bx(18,7,0.8,0x1565c0,0,3.5,60.6),bx(0.8,7,14,0x1565c0,-8.6,3.5,54),bx(0.8,7,14,0x1565c0,8.6,3.5,54));
-sc.add(bx(6.8,7,0.8,0x1565c0,-5.6,3.5,47.4),bx(6.8,7,0.8,0x1565c0,5.6,3.5,47.4),bx(4.4,2.5,0.8,0x1565c0,0,5.75,47.4));
-sc.add(bx(5.5,1.1,0.3,0x0d47a1,0,6,46.9),bx(4,1.3,1.8,0x5d4037,0,0.65,56));
-cols.push({x:0,z:60.6,rx:9.4,rz:0.9},{x:-8.6,z:54,rx:0.9,rz:7.4},{x:8.6,z:54,rx:0.9,rz:7.4},{x:-5.6,z:47.4,rx:3.8,rz:0.9},{x:5.6,z:47.4,rx:3.8,rz:0.9},{x:0,z:56,rx:2.3,rz:1.2});
-
-// Деревья
-[[-64,-20],[64,-20],[-64,20],[64,20],[-64,0],[64,0],[0,-66],[0,66],[-38,-62],[38,-62],[-38,62],[38,62]].forEach(t=>{
-sc.add(bx(1.2,4,1.2,0x5d4037,t[0],2,t[1]),bx(4.5,3.8,4.5,0x2e7d32,t[0],5.5,t[1]));
-cols.push({x:t[0],z:t[1],rx:1.2,rz:1.2});
-});
-
-// Скорая помощь возле больницы
-const amb=new THREE.Group();amb.position.set(14,0,-49);
-amb.add(bx(2.8,2.2,5.2,0xffffff,0,1.3,0),bx(2.9,0.3,5.3,0xf44336,0,1.1,0),bx(1.2,0.35,0.1,0xf44336,0,1.7,2.62),bx(0.35,1.2,0.1,0xf44336,0,1.7,2.62),bx(0.8,0.4,0.8,0x29b6f6,0,2.6,1.2));
-[[-1.3,1.6],[1.3,1.6],[-1.3,-1.6],[1.3,-1.6]].forEach(w=>amb.add(bx(0.4,0.8,0.8,0x212121,w[0],0.4,w[1])));
-sc.add(amb);
-const ambState={active:false,target:null,carrying:null,home:new THREE.Vector3(14,0,-49)};
-
-const happyTex=makeFace(0),angryTex=makeFace(1),scaredTex=makeFace(2);
-const req=[0,0,2,5,9,14],nm=['1.Кулаки','2.Меч','3.Пистолет','4.Узи','5.Дробовик','6.Бластер'];
-const wp=new THREE.Group();wp.position.set(0.55,-0.45,-0.7);cam.add(wp);
-const wm=[new THREE.Group(),new THREE.Group(),new THREE.Group(),new THREE.Group(),new THREE.Group(),new THREE.Group()];
-wm[0].add(bx(0.3,0.3,0.75,0xffeb3b,0,0,0.05));
-wm[1].add(bx(0.28,0.28,0.8,0xffeb3b,0,0,0.1),bx(0.12,0.35,0.12,0x3e2723,0,0.1,-0.25),bx(0.14,1.35,0.05,0xe0e0e0,0,0.95,-0.25));
-wm[2].add(bx(0.28,0.28,0.8,0xffeb3b,0,0,0.1),bx(0.14,0.28,0.14,0x212121,0,0.05,-0.22),bx(0.14,0.16,0.55,0x616161,0,0.2,-0.35));
-wm[3].add(bx(0.28,0.28,0.8,0xffeb3b,0,0,0.1),bx(0.15,0.4,0.15,0x212121,0,-0.02,-0.25),bx(0.18,0.22,0.65,0x37474f,0,0.2,-0.35));
-wm[4].add(bx(0.28,0.28,0.8,0xffeb3b,0,0,0.1),bx(0.18,0.22,0.95,0x5d4037,0,0.18,-0.45),bx(0.14,0.14,0.8,0x424242,0,0.24,-0.55));
-wm[5].add(bx(0.28,0.28,0.8,0xffeb3b,0,0,0.1),bx(0.24,0.3,0.75,0x1565c0,0,0.15,-0.25),bx(0.18,0.18,0.2,0x00e5ff,0,0.18,-0.65));
-wm.forEach((m,i)=>{m.visible=i===0;wp.add(m);});
-
-let cw=0,scr=0,money=0,civKills=0,wanted=false,copKills=0,lostTimer=0,robProg=0,robCd=0;
-function setW(i){
-if(i<0||i>=req.length||scr<req[i])return;
-cw=i;wm.forEach((m,x)=>m.visible=x===i);
-req.forEach((_,x)=>{const e=document.getElementById('w'+x);e.className='slot'+(scr<req[x]?' lock':'')+(x===i?' act':'');});
-}
-req.forEach((_,i)=>document.getElementById('w'+i).onclick=()=>setW(i));
-
-function alertNearestCops(count){
-const live=bots.filter(b=>b.role==='cop'&&!b.dead&&!b.ang);
+  function alertNearestCops(count){
+const live=bots.filter(b=>b.role==='cop'&&!b.dead&&!b.ang&&!b.escorting);
 live.sort((a,b)=>a.g.position.distanceTo(pP)-b.g.position.distanceTo(pP));
 live.slice(0,count).forEach(b=>{b.ang=true;b.head.material[4].map=angryTex;b.head.material[4].needsUpdate=true;});
 }
@@ -167,14 +144,14 @@ bots.forEach(b=>{if(b.role==='cop'&&!b.dead){b.ang=false;b.head.material[4].map=
 }
 }
 
-function addK(role){
+function addK(role,wasBully=false){
 scr++;document.getElementById('score').textContent=scr;
 req.forEach((r,i)=>{if(scr===r&&r>0){const e=document.getElementById('w'+i);e.textContent=nm[i];e.classList.remove('lock');setW(i);showNote('Открыто: '+nm[i]);}});
 if(role==='cop'||role==='chief'){
 if(!wanted)setWanted(true);
 copKills++;
 if(copKills>=5)setWanted(false);
-}else{
+}else if(!wasBully){
 civKills++;
 if(!wanted&&civKills>=3)setWanted(true);
 }
@@ -189,7 +166,7 @@ if(hp<=0){pP.set(0,3,-46);vX=vY=vZ=0;setHp(100);setW(0);setWanted(false);showNot
 }
 
 oncontextmenu=e=>e.preventDefault();
-onmousedown=e=>{if(e.target.closest('#bar,#joy,#mBtns,#fsBtn'))return;if(e.button===2)rmb=true;if(e.button===0){fh=true;hit();}};
+onmousedown=e=>{if(e.target.closest('#bar,#joy,#mBtns,#fsBtn,#shopModal'))return;if(e.button===2)rmb=true;if(e.button===0){fh=true;hit();}};
 onmouseup=e=>{if(e.button===2)rmb=false;if(e.button===0)fh=false;};
 onmousemove=e=>{if(rmb){yw-=e.movementX*0.004;pt=Math.max(-1.4,Math.min(1.4,pt-e.movementY*0.004));}};
 
@@ -203,21 +180,23 @@ ren.domElement.ontouchmove=e=>{for(const t of e.changedTouches)if(t.identifier==
 document.getElementById('bHit').ontouchstart=e=>{e.stopPropagation();fh=true;hit();};
 document.getElementById('bHit').ontouchend=e=>{e.stopPropagation();fh=false;};
 document.getElementById('bJmp').ontouchstart=e=>{e.stopPropagation();if(gr){vY=12;gr=false;}};
-document.getElementById('bTalk').ontouchstart=e=>{e.stopPropagation();talk();};
-const lines=['Привет! Город стал огромным!','На юге открыли полицейский участок.','Убирай оружие на клавишу 1, если идёшь мимо копов!','На севере стоит большая больница.'];
+document.getElementById('bTalk').ontouchstart=e=>{e.stopPropagation();interact();};
+
+const lines=['Привет! В дома теперь можно заходить!','Осторожно, в городе ходят хулиганы в красном!','Если хулиган нападёт, полиция его арестует!','В центре есть магазин с аптечками и дробовиком.'];
 const docLines=['Я врач из северной больницы.','Наша скорая забирает всех пострадавших!'];
-const copLines=['Держите оружие в кобуре!','В участке на юге сидит наш Директор.'];
-const chiefLines=['Я Директор полиции! Только не направляй на меня ствол!','В сейфе участка полно денег, но трогать их нельзя!'];
+const copLines=['Следим за порядком и арестовываем хулиганов!','Уберите оружие на 1, если идёте мимо нас.'];
+const chiefLines=['Я Директор полиции! Не направляй на меня ствол!','В сейфе за моей спиной лежат деньги участка!'];
 const bots=[],shots=[],copShots=[],beams=[];
 let chief=null;
 
 function spw(x,z,role='civ'){
-if(role!=='chief'){x=Math.max(-68,Math.min(68,x));z=Math.max(-68,Math.min(68,z));}
+if(role!=='chief'&&role!=='vendor'){x=Math.max(-68,Math.min(68,x));z=Math.max(-68,Math.min(68,z));}
 const g=new THREE.Group();g.position.set(x,0,z);
-const tc=role==='doc'?0xffffff:(role==='cop'||role==='chief')?0x0d47a1:0x2e7d32;
+const tc=role==='doc'?0xffffff:(role==='cop'||role==='chief')?0x0d47a1:role==='vendor'?0x00897b:role==='bully'?0xd32f2f:0x2e7d32;
 const lc=role==='doc'?0x90caf9:(role==='cop'||role==='chief')?0x1565c0:0x4e342e;
 const yMat=new THREE.MeshLambertMaterial({color:0xffeb3b});
-const hMats=[yMat,yMat,yMat,yMat,new THREE.MeshLambertMaterial({map:happyTex}),yMat];
+const startAng=role==='bully';
+const hMats=[yMat,yMat,yMat,yMat,new THREE.MeshLambertMaterial({map:startAng?angryTex:happyTex}),yMat];
 const head=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8),hMats);head.position.set(0,3.05,0);
 const ps=[bx(1.2,1.4,0.6,tc,0,1.9,0),head,bx(0.5,1.3,0.5,tc,-0.9,1.9,0),bx(0.5,1.3,0.5,tc,0.9,1.9,0),bx(0.55,1.2,0.55,lc,-0.32,0.6,0),bx(0.55,1.2,0.55,lc,0.32,0.6,0)];
 if(role==='doc')ps.push(bx(0.5,0.15,0.05,0xf44336,0,2,0.31),bx(0.15,0.5,0.05,0xf44336,0,2,0.31));
@@ -225,27 +204,34 @@ if(role==='cop'){
 ps.push(bx(0.9,0.25,0.9,0x0d47a1,0,3.55,0),bx(0.25,0.2,0.25,0x29b6f6,0,3.75,0));
 ps.push(bx(0.16,0.24,0.16,0x212121,0.9,1.35,0.2),bx(0.14,0.16,0.5,0x424242,0.9,1.45,0.42));
 }
-if(role==='chief'){
-ps.push(bx(0.95,0.28,0.95,0x0d47a1,0,3.55,0),bx(0.3,0.2,0.3,0xffeb3b,0,3.75,0));
-g.rotation.y=Math.PI;
-}
+if(role==='chief'){ps.push(bx(0.95,0.28,0.95,0x0d47a1,0,3.55,0),bx(0.3,0.2,0.3,0xffeb3b,0,3.75,0));g.rotation.y=Math.PI;}
+if(role==='vendor'){g.rotation.y=Math.PI/2;}
 ps.forEach(p=>g.add(p));
 const hG=new THREE.Group();hG.position.set(0,4.05,0);hG.visible=false;
 const hF=new THREE.Mesh(new THREE.PlaneGeometry(1.34,0.12),new THREE.MeshBasicMaterial({color:0x4caf50,side:THREE.DoubleSide}));hF.position.z=0.01;
 hG.add(new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.18),new THREE.MeshBasicMaterial({color:0x222222,side:THREE.DoubleSide})),hF);
 g.add(hG);sc.add(g);
-const bot={g,ps,head,hG,hF,hp:role==='chief'?150:100,maxHp:role==='chief'?150:100,role,rag:ps.map(m=>({m,v:new THREE.Vector3(),rv:new THREE.Vector3()})),ang:false,dead:false,picked:false,cd:0,pDir:Math.random()*6.28,pT:2+Math.random()*3,off:Math.random()*10};
+const bot={g,ps,head,hG,hF,hp:role==='chief'?150:100,maxHp:role==='chief'?150:100,role,wasBully:role==='bully',rag:ps.map(m=>({m,v:new THREE.Vector3(),rv:new THREE.Vector3()})),ang:startAng,attackedPlayer:false,arrested:false,escorting:null,dead:false,picked:false,cd:0,pDir:Math.random()*6.28,pT:2+Math.random()*3,off:Math.random()*10};
 bots.push(bot);
 if(role==='chief')chief=bot;
 }
-[[-10,-10],[10,-10],[-10,10],[10,10],[-32,-8],[32,8],[0,24],[-30,30],[30,-30]].forEach(p=>spw(p[0],p[1],'civ'));
+[[-10,-10],[10,-10],[-10,10],[10,10],[-32,-8],[32,8],[0,24],[-30,30]].forEach(p=>spw(p[0],p[1],'civ'));
+[[14,-12],[-14,14],[26,-26]].forEach(p=>spw(p[0],p[1],'bully'));
 [[-6,-44],[6,-44]].forEach(p=>spw(p[0],p[1],'doc'));
 [[-16,0],[16,0],[0,-20],[0,38]].forEach(p=>spw(p[0],p[1],'cop'));
 spw(0,58,'chief');
+spw(-14.4,0,'vendor');
 
-function talk(){
+function interact(){
+if(shopModal.style.display==='block'){shopModal.style.display='none';return;}
+if(pP.distanceTo(shopPos)<5.5){shopModal.style.display='block';return;}
+if(safeReady&&pP.distanceTo(safePos)<4.5){
+safeReady=false;safeDoor.position.x=-5.5;
+addMoney(15000);showNote('Вы забрали $15 000 из сейфа! Бегите!');
+return;
+}
 let near=null,best=5;
-bots.forEach(b=>{if(!b.dead&&!b.ang){const d=pP.distanceTo(b.g.position);if(d<best){best=d;near=b;}}});
+bots.forEach(b=>{if(!b.dead&&!b.ang&&!b.arrested&&b.role!=='vendor'){const d=pP.distanceTo(b.g.position);if(d<best){best=d;near=b;}}});
 if(!near)return;
 const to=new THREE.Vector3().subVectors(pP,near.g.position);near.g.rotation.y=Math.atan2(to.x,to.z);
 const arr=near.role==='doc'?docLines:near.role==='cop'?copLines:near.role==='chief'?chiefLines:lines;
@@ -257,21 +243,22 @@ clearTimeout(dTimer);dTimer=setTimeout(()=>box.style.display='none',4000);
 
 function uHp(b){b.hG.visible=b.hp<b.maxHp;const r=Math.max(0,b.hp/b.maxHp);b.hF.scale.x=Math.max(0.001,r);b.hF.position.x=-(1-r)*0.67;b.hF.material.color.setHex(r>0.5?0x4caf50:0xf44336);}
 function dmg(b,d,dir,pw){
-if(b.dead)return;b.ang=true;b.head.material[4].map=angryTex;b.head.material[4].needsUpdate=true;
+if(b.dead||b.role==='vendor')return;
+if(!b.arrested){b.ang=true;b.head.material[4].map=angryTex;b.head.material[4].needsUpdate=true;}
 if(b.role==='civ')b.ps[0].material.color.setHex(0x8e24aa);
 if(b.role==='cop'||b.role==='chief')alertNearestCops(2);
 b.hp-=d;uHp(b);
 if(b.hp>0)b.g.position.addScaledVector(dir,1.5);
 else{
 b.dead=true;b.g.remove(b.hG);
+if(b.escorting){b.escorting.arrested=false;b.escorting=null;}
 b.rag.forEach(p=>{const w=new THREE.Vector3();p.m.getWorldPosition(w);b.g.remove(p.m);p.m.position.copy(w);sc.add(p.m);p.v.set(dir.x*pw+(Math.random()-0.5)*6,15+Math.random()*8,dir.z*pw+(Math.random()-0.5)*6);p.rv.set((Math.random()-0.5)*16,(Math.random()-0.5)*16,(Math.random()-0.5)*16);});
-addK(b.role);
+addK(b.role,b.wasBully);
 setTimeout(()=>{if(!b.picked){b.rag.forEach(p=>sc.remove(p.m));if(b.role==='chief')spw(0,58,'chief');else spw((Math.random()-0.5)*90,(Math.random()-0.5)*90,b.role);}},9000);
 }
-}
-
-const ks={};
-onkeydown=e=>{ks[e.code]=true;if(e.code==='KeyE')hit();if(e.code==='KeyF')talk();if(e.code==='KeyM')toggleFS();if(e.code.startsWith('Digit'))setW(+e.code.slice(5)-1);};
+  }
+  const ks={};
+onkeydown=e=>{ks[e.code]=true;if(e.code==='KeyE')hit();if(e.code==='KeyF')interact();if(e.code==='KeyM')toggleFS();if(e.code.startsWith('Digit'))setW(+e.code.slice(5)-1);};
 onkeyup=e=>ks[e.code]=false;
 
 function spB(dir,d,pw,c,sz,bm){
@@ -281,7 +268,7 @@ shots.push({m,v:dir.clone().multiplyScalar(bm?38:65),d,pw,bm,l:bm?1.4:0.8});
 }
 
 function hit(){
-if(sw>0.1)return;sw=cw===3?0.35:1;
+if(sw>0.1||shopModal.style.display==='block')return;sw=cw===3?0.35:1;
 const dir=new THREE.Vector3();cam.getWorldDirection(dir);
 if(cw===0||cw===1){
 dir.y=0;dir.normalize();
@@ -315,7 +302,6 @@ const dt=Math.min(clk.getDelta(),0.05);
 if(ks['ArrowLeft'])yw+=2.2*dt;if(ks['ArrowRight'])yw-=2.2*dt;
 cam.rotation.set(pt,yw,0);
 if(fh&&cw===3&&sw<=0.1)hit();
-if(robCd>0)robCd-=dt;
 
 const fw=new THREE.Vector3(-Math.sin(yw),0,-Math.cos(yw)),rg=new THREE.Vector3(Math.cos(yw),0,-Math.sin(yw)),mv=new THREE.Vector3();
 if(ks['KeyW'])mv.add(fw);if(ks['KeyS'])mv.sub(fw);if(ks['KeyD'])mv.add(rg);if(ks['KeyA'])mv.sub(rg);
@@ -329,45 +315,43 @@ vY-=32*dt;pP.y+=vY*dt;
 if(pP.y<=0&&Math.abs(pP.x)<=75&&Math.abs(pP.z)<=75){pP.y=0;vY=0;gr=true;}else if(pP.y<-15)setHp(0);
 cam.position.set(pP.x,pP.y+2.8,pP.z);
 
-// Ограбление директора полиции под прицелом пистолета (cw >= 2)
 const robBox=document.getElementById('robBox');
 let aimingChief=false;
-if(chief&&!chief.dead&&cw>=2&&robCd<=0){
+if(chief&&!chief.dead&&cw>=2&&chiefDown<=0){
 const toC=new THREE.Vector3().subVectors(chief.g.position,pP);toC.y=0;
 const look=new THREE.Vector3();cam.getWorldDirection(look);look.y=0;look.normalize();
 if(toC.length()<8.5&&look.dot(toC.clone().normalize())>0.82&&hasLOS(pP,chief.g.position)){
-aimingChief=true;
-chief.g.rotation.y=Math.atan2(-toC.x,-toC.z);
+aimingChief=true;chief.g.rotation.y=Math.atan2(-toC.x,-toC.z);
 chief.ps[2].rotation.x=-2.7;chief.ps[3].rotation.x=-2.7;
 chief.head.material[4].map=scaredTex;chief.head.material[4].needsUpdate=true;
-robProg+=dt;
-robBox.style.display='block';
-document.getElementById('robBar').style.width=Math.min(100,(robProg/2.5)*100)+'%';
-if(robProg>=2.5){
-robProg=0;robCd=20;robBox.style.display='none';
-money+=500;document.getElementById('moneyTxt').textContent='$'+money;
-showNote('Ограбление успешно! +$500! Полиция вызвана!');
-setWanted(true);alertNearestCops(3);
+robProg+=dt;robBox.style.display='block';
+document.getElementById('robBar').style.width=Math.min(100,(robProg/2)*100)+'%';
+if(robProg>=2){
+robProg=0;robBox.style.display='none';chiefDown=18;safeReady=true;safeDoor.position.x=-7.1;
+showNote('Директор лёг! Заберите $15 000 из сейфа [F]!');setWanted(true);alertNearestCops(3);
 }
 }
 }
-if(!aimingChief){
-robProg=Math.max(0,robProg-dt*1.5);
-if(robProg<=0)robBox.style.display='none';
-if(chief&&!chief.dead&&!chief.ang){chief.ps[2].rotation.x=0;chief.ps[3].rotation.x=0;chief.head.material[4].map=happyTex;chief.head.material[4].needsUpdate=true;}
+if(!aimingChief){robProg=Math.max(0,robProg-dt*1.5);if(robProg<=0)robBox.style.display='none';}
+if(chief&&!chief.dead){
+if(chiefDown>0){
+chiefDown-=dt;chief.g.rotation.x=-Math.PI/2;chief.g.position.y=0.5;
+if(chiefDown<=0){chief.g.rotation.set(0,Math.PI,0);chief.g.position.y=0;chief.ps[2].rotation.x=0;chief.ps[3].rotation.x=0;chief.head.material[4].map=happyTex;chief.head.material[4].needsUpdate=true;}
+}else if(!aimingChief&&!chief.ang){chief.ps[2].rotation.x=0;chief.ps[3].rotation.x=0;chief.head.material[4].map=happyTex;chief.head.material[4].needsUpdate=true;}
 }
 
+const pr=document.getElementById('talkPrompt');
+if(pP.distanceTo(shopPos)<5.5){pr.textContent='[F] Открыть магазин';pr.style.display='block';}
+else if(safeReady&&pP.distanceTo(safePos)<4.5){pr.textContent='[F] Забрать деньги из сейфа ($15 000)';pr.style.display='block';}
+else{
 let canTalk=false;
-bots.forEach(b=>{if(!b.dead&&!b.ang&&pP.distanceTo(b.g.position)<4.5)canTalk=true;});
-document.getElementById('talkPrompt').style.display=canTalk?'block':'none';
-
-if(!ambState.active&&!ambState.carrying){
-const victim=bots.find(b=>b.dead&&!b.picked);
-if(victim){ambState.active=true;ambState.target=victim;}
+bots.forEach(b=>{if(!b.dead&&!b.ang&&!b.arrested&&b.role!=='vendor'&&pP.distanceTo(b.g.position)<4.5)canTalk=true;});
+pr.textContent='[F] Поговорить';pr.style.display=canTalk?'block':'none';
 }
+
+if(!ambState.active&&!ambState.carrying){const v=bots.find(b=>b.dead&&!b.picked);if(v){ambState.active=true;ambState.target=v;}}
 if(ambState.active&&ambState.target){
-const tp=ambState.target.rag[0].m.position;
-const to=new THREE.Vector3(tp.x-amb.position.x,0,tp.z-amb.position.z);
+const tp=ambState.target.rag[0].m.position,to=new THREE.Vector3(tp.x-amb.position.x,0,tp.z-amb.position.z);
 if(to.length()>4){to.normalize();amb.position.addScaledVector(to,14*dt);amb.rotation.y=Math.atan2(to.x,to.z);}
 else{ambState.target.picked=true;ambState.target.rag.forEach(p=>sc.remove(p.m));ambState.carrying=ambState.target;ambState.target=null;ambState.active=false;}
 }else if(ambState.carrying){
@@ -380,8 +364,7 @@ for(let i=shots.length-1;i>=0;i--){
 const sh=shots[i];sh.m.position.addScaledVector(sh.v,dt);sh.l-=dt;let hB=null;
 bots.forEach(b=>{if(!b.dead&&sh.m.position.distanceTo(b.g.position.clone().setY(1.8))<1.8)hB=b;});
 if(hB||sh.l<=0){
-  
-  if(sh.bm)bots.forEach(b=>{if(!b.dead&&sh.m.position.distanceTo(b.g.position)<6)dmg(b,sh.d,new THREE.Vector3().subVectors(b.g.position,sh.m.position).setY(0).normalize(),sh.pw);});
+if(sh.bm)bots.forEach(b=>{if(!b.dead&&sh.m.position.distanceTo(b.g.position)<6)dmg(b,sh.d,new THREE.Vector3().subVectors(b.g.position,sh.m.position).setY(0).normalize(),sh.pw);});
 else if(hB)dmg(hB,sh.d,sh.v.clone().setY(0).normalize(),sh.pwr);
 sc.remove(sh.m);shots.splice(i,1);
 }
@@ -399,20 +382,39 @@ let anyCopSees=false;
 bots.forEach(b=>{
 if(!b.dead){
 if(b.hG.visible)b.hG.lookAt(cam.position);
+if(b.arrested){
+b.ps[2].rotation.x=0.6;b.ps[3].rotation.x=0.6;
+const toJ=new THREE.Vector3().subVectors(jailPos,b.g.position);toJ.y=0;
+if(toJ.length()>2.5){toJ.normalize();b.g.position.addScaledVector(toJ,5.5*dt);b.g.rotation.y=Math.atan2(toJ.x,toJ.z);const t=clk.elapsedTime*10+b.off;b.ps[4].rotation.x=Math.sin(t)*0.6;b.ps[5].rotation.x=-Math.sin(t)*0.6;}
+else{sc.remove(b.g);b.dead=true;b.picked=true;bots.forEach(c=>{if(c.escorting===b)c.escorting=null;});setTimeout(()=>spw((Math.random()-0.5)*70,(Math.random()-0.5)*70,'bully'),6000);}
+return;
+}
 if(b.role==='cop'&&!b.ang){
 const dToP=b.g.position.distanceTo(pP);
 if(cw>0&&dToP<16&&hasLOS(b.g.position,pP)){
-b.ang=true;b.head.material[4].map=angryTex;b.head.material[4].needsUpdate=true;
-setWanted(true);
+b.escorting=null;b.ang=true;b.head.material[4].map=angryTex;b.head.material[4].needsUpdate=true;setWanted(true);
 }else if(wanted&&dToP<18&&hasLOS(b.g.position,pP)){
-b.ang=true;b.head.material[4].map=angryTex;b.head.material[4].needsUpdate=true;
+b.escorting=null;b.ang=true;b.head.material[4].map=angryTex;b.head.material[4].needsUpdate=true;
+}else if(b.escorting&&!b.escorting.dead&&b.escorting.arrested){
+const toP=new THREE.Vector3().subVectors(b.escorting.g.position,b.g.position);toP.y=0;
+if(toP.length()>2.5){toP.normalize();b.g.position.addScaledVector(toP,5.8*dt);b.g.rotation.y=Math.atan2(toP.x,toP.z);const t=clk.elapsedTime*10+b.off;b.ps[4].rotation.x=Math.sin(t)*0.6;b.ps[5].rotation.x=-Math.sin(t)*0.6;}
+}else{
+b.escorting=null;
+const offender=bots.find(o=>!o.dead&&!o.arrested&&o.role==='bully'&&o.attackedPlayer&&o.g.position.distanceTo(b.g.position)<28);
+if(offender){
+const toO=new THREE.Vector3().subVectors(offender.g.position,b.g.position);toO.y=0;
+if(toO.length()>2.4){toO.normalize();b.g.position.addScaledVector(toO,8*dt);b.g.rotation.y=Math.atan2(toO.x,toO.z);const t=clk.elapsedTime*12+b.off;b.ps[4].rotation.x=Math.sin(t)*0.7;b.ps[5].rotation.x=-Math.sin(t)*0.7;}
+else{
+offender.arrested=true;offender.ang=false;offender.head.material[4].map=scaredTex;offender.head.material[4].needsUpdate=true;offender.ps[0].material.color.setHex(0xff6f00);b.escorting=offender;
+showNote('Полиция арестовала напавшего на вас хулигана!');
+}
 }else{
 b.pT-=dt;if(b.pT<=0){b.pDir+=1.5+(Math.random()-0.5)*2;b.pT=2.5+Math.random()*3;}
 const pd=new THREE.Vector3(Math.sin(b.pDir),0,Math.cos(b.pDir));
 b.g.position.addScaledVector(pd,3.5*dt);b.g.rotation.y=b.pDir;
-const t=clk.elapsedTime*8+b.off;b.ps[4].rotation.x=Math.sin(t)*0.5;b.ps[5].rotation.x=-Math.sin(t)*0.5;
-b.ps[3].rotation.x=0;
+const t=clk.elapsedTime*8+b.off;b.ps[4].rotation.x=Math.sin(t)*0.5;b.ps[5].rotation.x=-Math.sin(t)*0.5;b.ps[3].rotation.x=0;
 if(Math.abs(b.g.position.x)>66||Math.abs(b.g.position.z)>66)b.pDir+=Math.PI;
+}
 }
 }
 if(b.role==='doc'&&!b.ang){
@@ -420,7 +422,7 @@ const hu=bots.find(o=>!o.dead&&o!==b&&o.hp<o.maxHp);
 if(hu){
 const to=new THREE.Vector3().subVectors(hu.g.position,b.g.position);to.y=0;const d=to.length();to.normalize();b.g.rotation.y=Math.atan2(to.x,to.z);
 if(d>3.5){b.g.position.addScaledVector(to,5.5*dt);const t=clk.elapsedTime*11+b.off;b.ps[4].rotation.x=Math.sin(t)*0.6;b.ps[5].rotation.x=-Math.sin(t)*0.6;}
-else if(b.cd<=0){hu.hp=Math.min(hu.maxHp,hu.hp+35);uHp(hu);b.cd=1.1;const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([b.g.position.clone().setY(2),hu.g.position.clone().setY(2)]),new THREE.LineBasicMaterial({color:0x00e676}));sc.add(l);beams.push({m:l,t:0.3});}
+  else if(b.cd<=0){hu.hp=Math.min(hu.maxHp,hu.hp+35);uHp(hu);b.cd=1.1;const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([b.g.position.clone().setY(2),hu.g.position.clone().setY(2)]),new THREE.LineBasicMaterial({color:0x00e676}));sc.add(l);beams.push({m:l,t:0.3});}
 if(b.cd>0)b.cd-=dt;
 }
 }
@@ -438,8 +440,9 @@ copShots.push({m,v:aim.multiplyScalar(42),l:1.2});b.cd=1.1;
 }
 if(b.cd>0)b.cd-=dt;
 }else{
+if(b.role==='bully'&&d<22)b.attackedPlayer=true;
 if(d>2.2){b.g.position.addScaledVector(to,6*dt);const t=clk.elapsedTime*12+b.off;b.ps[4].rotation.x=Math.sin(t)*0.7;b.ps[5].rotation.x=-Math.sin(t)*0.7;b.ps[2].rotation.x=-Math.sin(t)*0.7;b.ps[3].rotation.x=Math.sin(t)*0.7;}
-else if(b.cd<=0){vX=to.x*16;vZ=to.z*16;vY=5;gr=false;b.cd=1.1;setHp(hp-15);const fl=document.getElementById('flash');fl.style.opacity='1';setTimeout(()=>fl.style.opacity='0',180);}
+else if(b.cd<=0){if(b.role==='bully')b.attackedPlayer=true;vX=to.x*16;vZ=to.z*16;vY=5;gr=false;b.cd=1.1;setHp(hp-15);const fl=document.getElementById('flash');fl.style.opacity='1';setTimeout(()=>fl.style.opacity='0',180);}
 if(b.cd>0)b.cd-=dt;
 }
 }
