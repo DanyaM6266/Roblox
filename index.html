@@ -387,8 +387,8 @@ if(!drvCar&&Math.hypot(pP.x-s.x,pP.z-s.z)<2.5){s.cd=30;s.mark.visible=false;setW
 
 rpgStand.rotation.y+=2*dt;
 if(!hasRpg&&!drvCar&&Math.hypot(pP.x-(gunX-2.2),pP.z-(gunZ+5.8))<2.2){
-if(money>=500){addMoney(-500);hasRpg=true;snd('cash');const e=document.getElementById('w6');e.textContent=nm.at(6);e.classList.remove('lock');setW(6);rpgStand.visible=false;showNote('Куплено: РПГ-7!');}
-else if(!rpgStand.msgCd||clk.elapsedTime-rpgStand.msgCd>3){rpgStand.msgCd=clk.elapsedTime;showNote('RPG-7 стоит $500!');}
+if(money>=20000){addMoney(-20000);hasRpg=true;snd('cash');const e=document.getElementById('w6');e.textContent=nm.at(6);e.classList.remove('lock');setW(6);rpgStand.visible=false;showNote('Куплено: РПГ-7!');}
+else if(!rpgStand.msgCd||clk.elapsedTime-rpgStand.msgCd>3){rpgStand.msgCd=clk.elapsedTime;showNote('RPG-7 стоит $20000!');}
 }
 
 if(medCd>0){medCd-=dt;if(medCd<=0)medStand.visible=true;}
