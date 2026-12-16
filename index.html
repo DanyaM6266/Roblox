@@ -20,6 +20,8 @@ body{margin:0;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;backgr
 #hpBg{width:100%;height:8px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden;margin-top:6px}
 #hpBar{width:100%;height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);transition:.15s}
 #star{position:absolute;top:66px;right:12px;color:#facc15;font-size:26px;letter-spacing:2px;line-height:1;display:none;text-shadow:0 0 10px rgba(250,204,21,.85),0 2px 4px #000;pointer-events:none;z-index:20}
+@keyframes blinkStar{0%,100%{opacity:1}50%{opacity:.18}}
+.blink{animation:blinkStar .45s infinite}
 #flash{position:absolute;inset:0;background:radial-gradient(circle,transparent 40%,rgba(220,38,38,.55) 100%);opacity:0;pointer-events:none;transition:.18s;z-index:5}
 #deadScr{position:absolute;inset:0;background:rgba(127,10,10,.84);backdrop-filter:blur(4px);color:#fff;display:none;align-items:center;justify-content:center;font-size:44px;font-weight:800;letter-spacing:1px;text-shadow:0 4px 20px #000;z-index:40;pointer-events:none}
 #note{position:absolute;top:74px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:20px;font-weight:600;font-size:13px;color:#fde047;opacity:0;transition:.25s;pointer-events:none;z-index:25;white-space:nowrap}
@@ -158,8 +160,21 @@ const jailPos=new THREE.Vector3(0,0,40);
 sc.add(bx(14,7,10,0x1565c0,0,3.5,42),bx(15,.8,11,0x0d47a1,0,7.4,42),bx(4,3.5,.3,0x37474f,0,1.75,36.9));cols.push({x:0,z:42,rx:7.6,rz:5.6});
 const amb=new THREE.Group();amb.position.set(13,0,-34);amb.add(bx(2.8,2.2,5.2,0xffffff,0,1.3,0),bx(2.9,.3,5.3,0xf44336,0,1.1,0),bx(.8,.4,.8,0x29b6f6,0,2.6,1.2));sc.add(amb);
 const ambS={act:false,trg:null,car:null,home:new THREE.Vector3(13,0,-34)};
-const swatVan=new THREE.Group();swatVan.position.set(-13,0,34);swatVan.add(bx(3.1,2.5,5.8,0x111827,0,1.45,0),bx(3.2,.3,5.9,0x2563eb,0,1.2,0),bx(.9,.45,.9,0xef4444,0,2.9,1.4),bx(.9,.45,.9,0x3b82f6,0,2.9,.4));sc.add(swatVan);
-const swatS={act:false,trg:new THREE.Vector3(),home:new THREE.Vector3(-13,0,34)};
+
+const swatVans=new Array();
+[[-13,34],[13,34],[-13,-34]].forEach(pos=>{
+const g=new THREE.Group();g.position.set(pos[0],0,pos[1]);
+g.add(bx(3.1,2.5,5.8,0x111827,0,1.45,0),bx(3.2,.3,5.9,0x2563eb,0,1.2,0),bx(.9,.45,.9,0xef4444,0,2.9,1.4),bx(.9,.45,.9,0x3b82f6,0,2.9,.4));
+sc.add(g);swatVans.push({g,act:false,trg:new THREE.Vector3(),home:new THREE.Vector3(pos[0],0,pos[1])});
+});
+
+const copCars=new Array();
+[[-18,34],[18,34]].forEach(pos=>{
+const g=new THREE.Group();g.position.set(pos[0],0,pos[1]);
+g.add(bx(2.6,1.1,5.2,0x0d47a1,0,.85,0),bx(2.2,.85,2.6,0xffffff,0,1.75,-.2),bx(.7,.35,.7,0xef4444,-.5,2.3,-.2),bx(.7,.35,.7,0x3b82f6,.5,2.3,-.2));
+sc.add(g);copCars.push({g,home:new THREE.Vector3(pos[0],0,pos[1]),dep:false});
+});
+
 function tree(x,z){sc.add(bx(1.2,4,1.2,0x5d4037,x,2,z),bx(4.5,3.8,4.5,0x2e7d32,x,5.5,z));cols.push({x,z,rx:1.2,rz:1.2});}
 tree(-44,-44);tree(44,-44);tree(-44,44);tree(44,44);tree(-46,0);tree(46,0);
   const req=[0,0,2,5,9,14],nm=['1.Кулаки','2.Меч','3.Пистолет','4.Узи','5.Дробовик','6.Бластер','7.РПГ-7','8.Шокер'];
@@ -184,12 +199,16 @@ function addMoney(v){money+=v;document.getElementById('money').textContent=money
 function setWnt(lvl){
 lvl=Math.max(0,Math.min(2,lvl));const stEl=document.getElementById('star');
 if(lvl>0){
-const prev=wnt;wnt=lvl;lostT=0;stEl.style.display='block';stEl.textContent='★'.repeat(wnt)+'☆'.repeat(2-wnt);
+const prev=wnt;wnt=lvl;lostT=0;stEl.style.display='block';stEl.classList.remove('blink');stEl.textContent='★'.repeat(wnt)+'☆'.repeat(2-wnt);
 bots.forEach(b=>{if((b.role==='cop'||b.role==='swat')&&!b.dead)b.ang=true;});
-if(wnt===2&&prev<2){snd('siren');swatS.act=true;swatS.trg.set(Math.max(-42,Math.min(42,pP.x+(Math.random()-.5)*14)),0,Math.max(-42,Math.min(42,pP.z+(Math.random()-.5)*14)));showNote('Розыск ★★! Выехал спецназ SWAT!');}
-else if(prev<wnt)showNote('Розыск ★☆! Полиция на хвосте!');
+if(wnt===2&&prev<2){
+snd('siren');
+swatVans.forEach((v,idx)=>{v.act=true;const ang=idx*2.1;v.trg.set(Math.max(-68,Math.min(68,pP.x+Math.cos(ang)*16)),0,Math.max(-68,Math.min(68,pP.z+Math.sin(ang)*16)));});
+showNote('Розыск ★★! Выехала колонна спецназа SWAT!');
+}else if(prev<wnt){snd('siren');showNote('Розыск ★☆! Полиция на тачках в погоне!');}
 }else{
-wnt=0;copK=civK=lostT=0;stEl.style.display='none';swatS.act=false;
+wnt=0;copK=civK=lostT=0;stEl.style.display='none';stEl.classList.remove('blink');
+swatVans.forEach(v=>v.act=false);
 bots.forEach(b=>{if(b.role==='cop'&&!b.dead)b.ang=false;if(b.role==='swat'&&!b.dead){sc.remove(b.g);b.dead=b.picked=true;}});
 }
 }
@@ -239,7 +258,7 @@ return new THREE.CanvasTexture(c);
 const faceNorm=makeFace(false),faceAngry=makeFace(true),yMat=new THREE.MeshLambertMaterial({color:0xffeb3b});
 const bots=new Array(),shots=new Array(),cShots=new Array(),beams=new Array(),drops=new Array();
 function spw(x,z,role='civ'){
-x=Math.max(-48,Math.min(48,x));z=Math.max(-48,Math.min(48,z));
+x=Math.max(-76,Math.min(76,x));z=Math.max(-76,Math.min(76,z));
 const g=new THREE.Group();g.position.set(x,0,z);
 const tc=role==='doc'?0xffffff:role==='cop'?0x0d47a1:role==='swat'?0x111827:role==='bully'?0xd32f2f:0x2e7d32;
 const lc=role==='doc'?0x90caf9:role==='cop'?0x1565c0:role==='swat'?0x1f2937:0x4e342e;
@@ -343,8 +362,16 @@ else{medStand.rotation.y+=2.2*dt;medStand.position.y=1.4+Math.sin(clk.elapsedTim
 
 for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.life-=dt;d.m.rotation.y+=3*dt;if(!drvCar&&Math.hypot(pP.x-d.m.position.x,pP.z-d.m.position.z)<2.4){sc.remove(d.m);drops.splice(i,1);snd('cash');if(!hasTaser){hasTaser=true;const e=document.getElementById('w7');e.textContent=nm[7];e.classList.remove('lock');setW(7);showNote('Подобран электрошокер!');}else showNote('Батарея шокера заряжена!');}else if(d.life<=0){sc.remove(d.m);drops.splice(i,1);}}
 
-if(swatS.act){const to=new THREE.Vector3().subVectors(swatS.trg,swatVan.position);to.y=0;if(to.length()>4){to.normalize();swatVan.position.addScaledVector(to,17*dt);swatVan.rotation.y=Math.atan2(to.x,to.z);}else{swatS.act=false;for(let k=0;k<3;k++)spw(swatVan.position.x+(Math.random()-.5)*6,swatVan.position.z+(Math.random()-.5)*6,'swat');showNote('Спецназ SWAT высадился!');}}
-else if(wnt===0){const to=new THREE.Vector3().subVectors(swatS.home,swatVan.position);to.y=0;if(to.length()>1.5){to.normalize();swatVan.position.addScaledVector(to,14*dt);swatVan.rotation.y=Math.atan2(to.x,to.z);}}
+swatVans.forEach((v,idx)=>{
+if(v.act){
+const to=new THREE.Vector3().subVectors(v.trg,v.g.position);to.y=0;
+if(to.length()>4){to.normalize();v.g.position.addScaledVector(to,21*dt);v.g.rotation.y=Math.atan2(to.x,to.z);pushOut(v.g.position);}
+else{v.act=false;for(let k=0;k<3;k++)spw(v.g.position.x+(Math.random()-.5)*6,v.g.position.z+(Math.random()-.5)*6,'swat');if(idx===0)showNote('Колонна SWAT высадила спецназ!');}
+}else if(wnt===0){
+const to=new THREE.Vector3().subVectors(v.home,v.g.position);to.y=0;
+if(to.length()>1.5){to.normalize();v.g.position.addScaledVector(to,14*dt);v.g.rotation.y=Math.atan2(to.x,to.z);}
+}
+});
   if(!ambS.act&&!ambS.car){const v=bots.find(b=>b.dead&&!b.picked);if(v){ambS.act=true;ambS.trg=v;}}
 if(ambS.act&&ambS.trg){const tp=ambS.trg.torso.position,to=new THREE.Vector3(tp.x-amb.position.x,0,tp.z-amb.position.z);if(to.length()>4){to.normalize();amb.position.addScaledVector(to,14*dt);amb.rotation.y=Math.atan2(to.x,to.z);}else{ambS.trg.picked=true;ambS.trg.rag.forEach(p=>sc.remove(p.m));ambS.car=ambS.trg;ambS.trg=null;ambS.act=false;}}
 else if(ambS.car){const to=new THREE.Vector3().subVectors(ambS.home,amb.position);to.y=0;if(to.length()>1.5){to.normalize();amb.position.addScaledVector(to,14*dt);amb.rotation.y=Math.atan2(to.x,to.z);}else{const r=ambS.car.role;ambS.car=null;if(r!=='swat')spw((Math.random()-.5)*16,-30,r);}}
@@ -354,7 +381,21 @@ for(let i=cShots.length-1;i>=0;i--){const cs=cShots[i];cs.m.position.addScaledVe
 for(let i=beams.length-1;i>=0;i--){const bm=beams[i];bm.t-=dt;if(bm.t<=0){sc.remove(bm.m);beams.splice(i,1);}}
 
 const onHwy=Math.abs(pP.x)>58||Math.abs(pP.z)>58;let sees=false;
-bots.forEach(b=>{
+copCars.forEach((cc,idx)=>{
+if(wnt>0){
+if(drvCar){
+cc.dep=false;const cf=new THREE.Vector3(Math.sin(drvCar.g.rotation.y),0,Math.cos(drvCar.g.rotation.y));
+const side=idx===0?-2.8:2.8,target=new THREE.Vector3(pP.x-cf.x*8.5+cf.z*side,0,pP.z-cf.z*8.5-cf.x*side);
+const to=new THREE.Vector3().subVectors(target,cc.g.position);to.y=0;const d=to.length();if(d<45)sees=true;
+if(d>2.5){to.normalize();cc.g.position.addScaledVector(to,34*dt);cc.g.rotation.y=Math.atan2(to.x,to.z);pushOut(cc.g.position);}else cc.g.rotation.y=drvCar.g.rotation.y;
+}else if(!cc.dep){
+const to=new THREE.Vector3().subVectors(pP,cc.g.position);to.y=0;const d=to.length();
+if(d>9){to.normalize();cc.g.position.addScaledVector(to,26*dt);cc.g.rotation.y=Math.atan2(to.x,to.z);pushOut(cc.g.position);}
+else{cc.dep=true;for(let k=0;k<2;k++){spw(cc.g.position.x+(k===0?-2.2:2.2),cc.g.position.z,'cop');bots[bots.length-1].ang=true;}if(idx===0)showNote('Вы вышли из машины — копы выскочили из патрулек!');}
+}
+}else{cc.dep=false;const to=new THREE.Vector3().subVectors(cc.home,cc.g.position);to.y=0;if(to.length()>1.5){to.normalize();cc.g.position.addScaledVector(to,14*dt);cc.g.rotation.y=Math.atan2(to.x,to.z);}}
+});
+  bots.forEach(b=>{
 if(!b.dead){
 if(b.hG.visible)b.hG.lookAt(cam.position);
 if(b.stun>0){b.stun-=dt;b.g.rotation.z=Math.sin(clk.elapsedTime*35)*.14;return;}else b.g.rotation.z=0;
@@ -380,8 +421,8 @@ if(b.cd>0)b.cd-=dt;if(b.tCd>0)b.tCd-=dt;
 }else{b.rag.forEach(p=>{p.v.y-=32*dt;p.m.position.addScaledVector(p.v,dt);p.m.rotation.x+=p.rv.x*dt;p.m.rotation.y+=p.rv.y*dt;p.m.rotation.z+=p.rv.z*dt;if(p.m.position.y<.3){p.m.position.y=.3;p.v.y*=-.4;p.v.x*=.7;p.v.z*=.7;}});}
 });
 
-const escapeTime=onHwy?4:8;
-if(wnt>0){if(sees)lostT=0;else if((lostT+=dt)>escapeTime){lostT=0;setWnt(wnt-1);if(wnt===0)showNote(onHwy?'Вы оторвались от погони на трассе!':'Вы скрылись от полиции!');}}
+const stEl=document.getElementById('star'),escapeTime=onHwy?5:8;
+if(wnt>0){if(sees){lostT=0;stEl.classList.remove('blink');}else{stEl.classList.add('blink');if((lostT+=dt)>escapeTime){lostT=0;setWnt(wnt-1);if(wnt===0)showNote(onHwy?'Вы оторвались от погони на трассе!':'Вы скрылись от полиции!');}}}
 ren.render(sc,cam);
 }
 loop();
