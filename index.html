@@ -34,13 +34,15 @@ body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;user-sel
 <div class="slot lock" id="w2">3.Узи(5)</div>
 <div class="slot lock" id="w3">4.Дробовик(9)</div>
 <div class="slot lock" id="w4">5.Бластер(14)</div>
+</div>
+<div id="joy"><div id="stick"></div></div>
+<div id="mBtns"><div class="mBtn" id="bHit">УДАР</div><div class="mBtn" id="bJmp">ПРЫЖОК</div></div>
 <script>
-const s = document.createElement('script');
-s.src = ['https:', '', 'https://cloudflare.com', 'ajax', 'libs', 'three.js', 'r128', 'three.min.js'].join('/');
+const s=document.createElement('script');
+s.src='https://unpkg.com';
+s.onload=init;
 document.head.appendChild(s);
-</script>
-  
-
+  function init(){
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x87ceeb);sc.fog=new THREE.Fog(0x87ceeb,50,130);
 const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000);cam.rotation.order='YXZ';sc.add(cam);
 const ren=new THREE.WebGLRenderer({antialialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
@@ -135,13 +137,72 @@ addK();
 setTimeout(()=>{b.rag.forEach(p=>sc.remove(p.m));spw((Math.random()-.5)*70,(Math.random()-.5)*70);},7000);
 }
 }
-
-const ks={};
+  const ks={};
 onkeydown=e=>{ks[e.code]=true;if(e.code==='KeyE')hit();if(e.code.startsWith('Digit'))setW(+e.code.slice(5)-1);};
 onkeyup=e=>{ks[e.code]=false;};
 
-  }
+function spB(dir,d,pw,c,sz,bm){
+const m=new THREE.Mesh(new THREE.SphereGeometry(sz),new THREE.MeshBasicMaterial({color:c}));
+m.position.copy(cam.position).addScaledVector(dir,1.1);sc.add(m);
+shots.push({m,v:dir.clone().multiplyScalar(bm?38:65),d,pw,bm,l:bm?1.4:.8});
+}
+function hit(){
+if(sw>.1)return;sw=cw===2?.35:1;
+const dir=new THREE.Vector3();cam.getWorldDirection(dir);
+if(cw===0){dir.y=0;dir.normalize();bots.forEach(b=>{if(!b.dead){const t=new THREE.Vector3().subVectors(b.g.position,pP);t.y=0;if(t.length()<5.5&&dir.dot(t.normalize())>.35)dmg(b,50,dir,22);}});}
+else if(cw===1)spB(dir,50,24,0xffeb3b,.12,false);
+else if(cw===2)spB(dir,35,20,0xff9800,.1,false);
+else if(cw===3)for(let i=0;i<5;i++){const d=dir.clone();d.x+=(Math.random()-.5)*.22;d.y+=(Math.random()-.5)*.15;d.z+=(Math.random()-.5)*.22;spB(d.normalize(),30,28,0xff5722,.1,false);}
+else spB(dir,100,34,0x00e5ff,.26,true);
+}
+function pushOut(p){cols.forEach(c=>{const dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx)<c.rx&&Math.abs(dz)<c.rz){if(c.rx-Math.abs(dx)<c.rz-Math.abs(dz))p.x=c.x+Math.sign(dx)*c.rx;else p.z=c.z+Math.sign(dz)*c.rz;}});}
+
+const clk=new THREE.Clock();
+function loop(){
+requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);
+if(ks.ArrowLeft)yw+=2.2*dt;if(ks.ArrowRight)yw-=2.2*dt;cam.rotation.set(pt,yw,0);
+if(fh&&cw===2&&sw<=.1)hit();
+
+const fw=new THREE.Vector3(-Math.sin(yw),0,-Math.cos(yw)),rg=new THREE.Vector3(Math.cos(yw),0,-Math.sin(yw)),mv=new THREE.Vector3();
+if(ks.KeyW)mv.add(fw);if(ks.KeyS)mv.sub(fw);if(ks.KeyD)mv.add(rg);if(ks.KeyA)mv.sub(rg);
+if(jX||jY){mv.addScaledVector(rg,jX);mv.addScaledVector(fw,-jY);}
+if(mv.lengthSq()>0){pP.addScaledVector(mv.normalize(),11*dt);wp.position.y=-.45+Math.sin(clk.elapsedTime*12)*.025;}
+
+pP.x+=vX*dt;pP.z+=vZ*dt;vX*=.88;vZ*=.88;pushOut(pP);
+if(sw>0){const s=Math.sin(sw*Math.PI);wp.rotation.set(cw===0?-s*1.4:s*.25,0,cw===0?s*.6:0);sw-=dt*4.5;}else wp.rotation.set(0,0,0);
+if(ks.Space&&gr){vY=12;gr=false;}
+vY-=32*dt;pP.y+=vY*dt;
+if(pP.y<=0&&Math.abs(pP.x)<=55&&Math.abs(pP.z)<=55){pP.y=0;vY=0;gr=true;}else if(pP.y<-15)setHp(0);
+cam.position.set(pP.x,pP.y+2.8,pP.z);
+
+for(let i=shots.length-1;i>=0;i--){
+const sh=shots.at(i);sh.m.position.addScaledVector(sh.v,dt);sh.l-=dt;let hB=null;
+bots.forEach(b=>{if(!b.dead&&sh.m.position.distanceTo(b.g.position.clone().setY(1.8))<1.8)hB=b;});
+if(hB||sh.l<=0){
+if(sh.bm)bots.forEach(b=>{if(!b.dead&&sh.m.position.distanceTo(b.g.position)<6)dmg(b,sh.d,new THREE.Vector3().subVectors(b.g.position,sh.m.position).setY(0).normalize(),sh.pw);});
+else if(hB)dmg(hB,sh.d,sh.v.clone().setY(0).normalize(),sh.pw);
+sc.remove(sh.m);shots.splice(i,1);
+}
+}
+
+bots.forEach(b=>{
+if(!b.dead){
+if(b.hG.visible)b.hG.lookAt(cam.position);
+if(b.ang){
+const to=new THREE.Vector3().subVectors(pP,b.g.position);to.y=0;const d=to.length();to.normalize();b.g.rotation.y=Math.atan2(to.x,to.z);
+if(d>2.2){b.g.position.addScaledVector(to,6*dt);const t=clk.elapsedTime*12+b.off;b.lL.rotation.x=Math.sin(t)*.7;b.rL.rotation.x=-Math.sin(t)*.7;b.lA.rotation.x=-Math.sin(t)*.7;b.rA.rotation.x=Math.sin(t)*.7;}
+else if(b.cd<=0){vX=to.x*16;vZ=to.z*16;vY=5;gr=false;b.cd=1.1;setHp(hp-15);const fl=document.getElementById('flash');fl.style.opacity=1;setTimeout(()=>fl.style.opacity=0,180);}
+if(b.cd>0)b.cd-=dt;
+}
+pushOut(b.g.position);
+}else{
+b.rag.forEach(p=>{p.v.y-=35*dt;p.m.position.addScaledVector(p.v,dt);p.m.rotation.x+=p.rv.x*dt;p.m.rotation.y+=p.rv.y*dt;p.m.rotation.z+=p.rv.z*dt;if(p.m.position.y<=.35&&Math.abs(p.m.position.x)<=55&&Math.abs(p.m.position.z)<=55){p.m.position.y=.35;p.v.y=-p.v.y*.45;p.v.x*=.85;p.v.z*=.85;p.rv.multiplyScalar(.8);}});
+}
+});
+ren.render(sc,cam);
+}
 loop();
+}
 </script>
 </body>
 </html>
