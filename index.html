@@ -423,17 +423,18 @@ copCars.forEach((cc,idx)=>{
 if(wnt>0){
 if(drvCar){
 cc.dep=false;const cf=new THREE.Vector3(Math.sin(drvCar.g.rotation.y),0,Math.cos(drvCar.g.rotation.y));
-const side=idx===0?-2.8:2.8,target=new THREE.Vector3(pP.x-cf.x*8.5+cf.z*side,0,pP.z-cf.z*8.5-cf.x*side);
+const side=idx===0?-3.5:3.5,target=new THREE.Vector3(pP.x-cf.x*11+cf.z*side,0,pP.z-cf.z*11-cf.x*side);
 const to=new THREE.Vector3().subVectors(target,cc.g.position);to.y=0;const d=to.length();
-if(d<26)sees=true;
-if(d>2.5){to.normalize();cc.g.position.addScaledVector(to,27*dt);cc.g.rotation.y=Math.atan2(to.x,to.z);pushOut(cc.g.position);}else cc.g.rotation.y=drvCar.g.rotation.y;
+if(d<22)sees=true;
+if(d>3.5){to.normalize();cc.g.position.addScaledVector(to,22*dt);cc.g.rotation.y=Math.atan2(to.x,to.z);pushOut(cc.g.position);}else cc.g.rotation.y=drvCar.g.rotation.y;
 }else if(!cc.dep){
 const to=new THREE.Vector3().subVectors(pP,cc.g.position);to.y=0;const d=to.length();
-if(d>9){to.normalize();cc.g.position.addScaledVector(to,26*dt);cc.g.rotation.y=Math.atan2(to.x,to.z);pushOut(cc.g.position);}
+if(d>9){to.normalize();cc.g.position.addScaledVector(to,24*dt);cc.g.rotation.y=Math.atan2(to.x,to.z);pushOut(cc.g.position);}
 else{cc.dep=true;for(let k=0;k<2;k++){spw(cc.g.position.x+(k===0?-2.2:2.2),cc.g.position.z,'cop');bots[bots.length-1].ang=true;}if(idx===0)showNote('Вы вышли из машины — копы выскочили из патрулек!');}
 }
 }else{cc.dep=false;const to=new THREE.Vector3().subVectors(cc.home,cc.g.position);to.y=0;if(to.length()>1.5){to.normalize();cc.g.position.addScaledVector(to,14*dt);cc.g.rotation.y=Math.atan2(to.x,to.z);}}
 });
+  
 
 tanks.forEach(tk=>{
 if(!tk.g.visible)return;
