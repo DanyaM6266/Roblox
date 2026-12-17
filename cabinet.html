@@ -7,9 +7,9 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at top,#1e293b,#090d16);color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:16px}
-.card{width:100%;max-width:460px;background:rgba(15,23,42,.82);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.card{width:100%;max-width:460px;background:rgba(15,23,42,.82);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
 .logo{font-size:28px;font-weight:800;color:#facc15;text-align:center;margin:0 0 4px;letter-spacing:.5px}
-.sub{font-size:13px;color:#94a3b8;text-align:center;margin-bottom:22px}
+.sub{font-size:13px;color:#94a3b8;text-align:center;margin-bottom:20px}
 .tabs{display:flex;gap:8px;margin-bottom:18px;background:rgba(0,0,0,.25);padding:5px;border-radius:12px}
 .tab{flex:1;padding:9px;border:none;border-radius:9px;background:transparent;color:#94a3b8;font-weight:600;font-size:13.5px;cursor:pointer;transition:.15s}
 .tab.act{background:#2563eb;color:#fff}
@@ -19,8 +19,6 @@ input:focus{border-color:#3b82f6}
 .btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:700;font-size:14.5px;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-primary{background:linear-gradient(90deg,#2563eb,#3b82f6);color:#fff}
 .btn-primary:hover{filter:brightness(1.1)}
-.btn-play{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-size:16px;padding:15px;box-shadow:0 6px 20px rgba(34,197,94,.35)}
-.btn-play:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .btn-ghost{background:rgba(255,255,255,.08);color:#e2e8f0;margin-top:10px;font-size:13px}
 .btn-danger{background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.45);color:#fca5a5;margin-top:10px;font-size:13px}
 .msg{font-size:12.5px;text-align:center;margin-bottom:12px;min-height:18px;color:#f87171}
@@ -29,14 +27,18 @@ input:focus{border-color:#3b82f6}
 .p-info{flex:1;margin-left:12px}
 .p-name{font-weight:700;font-size:16px;color:#fff}
 .p-status{font-size:11.5px;color:#4ade80}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .stat{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);padding:12px 14px;border-radius:12px}
 .stat span{display:block;font-size:11.5px;color:#94a3b8}
 .stat b{display:block;font-size:18px;margin-top:4px;color:#f8fafc}
 .stat b.money{color:#4ade80}
 .stat b.kills{color:#facc15}
+.launch-card{background:linear-gradient(135deg,#1e293b,#0f172a);border:1.5px solid rgba(250,204,21,.45);border-radius:16px;overflow:hidden;cursor:pointer;transition:.18s;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.launch-card:hover{transform:translateY(-2px);border-color:#facc15;box-shadow:0 10px 28px rgba(250,204,21,.25)}
+.launch-art{width:100%;height:115px;display:block;background:linear-gradient(180deg,#0c4a6e 0%,#1e3a8a 60%,#1e293b 100%)}
+.btn-play{width:100%;padding:14px;border:none;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-weight:800;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .sync-note{font-size:11.5px;color:#94a3b8;text-align:center;margin-top:12px;line-height:1.4}
-.url-box{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.url-box{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
 </style>
 </head>
 <body>
@@ -78,19 +80,67 @@ input:focus{border-color:#3b82f6}
       <div class="stat"><span>Спецоружие</span><b id="stWeapons">Нет</b></div>
     </div>
 
-    <button class="btn btn-play" onclick="launchGame()">▶ Запустить Roblox Town</button>
+    <div class="launch-card" onclick="launchGame()">
+      <svg class="launch-art" viewBox="0 0 400 115" xmlns="http://w3.org">
+        <rect x="15" y="45" width="35" height="70" fill="#0f172a" opacity=".7"/>
+        <rect x="60" y="30" width="45" height="85" fill="#0f172a" opacity=".8"/>
+        <rect x="295" y="35" width="42" height="80" fill="#0f172a" opacity=".8"/>
+        <rect x="348" y="50" width="38" height="65" fill="#0f172a" opacity=".7"/>
+        <rect x="0" y="96" width="400" height="19" fill="#334155"/>
+        <line x1="0" y1="105" x2="400" y2="105" stroke="#facc15" stroke-width="2" stroke-dasharray="12 10"/>
+
+        <text x="200" y="26" text-anchor="middle" fill="#facc15" font-size="22" font-weight="bold" letter-spacing="4" style="filter:drop-shadow(0 0 6px rgba(250,204,21,.9))">★★★★★</text>
+
+        <g transform="translate(115, 42)">
+          <rect x="8" y="34" width="8" height="20" fill="#1e293b"/>
+          <rect x="20" y="34" width="8" height="20" fill="#1e293b"/>
+          <rect x="6" y="16" width="24" height="20" rx="3" fill="#dc2626"/>
+          <rect x="9" y="0" width="18" height="16" rx="3" fill="#fde047"/>
+          <rect x="9" y="3" width="18" height="6" fill="#111827"/>
+          <circle cx="14" cy="6" r="1.5" fill="#fff"/>
+          <circle cx="22" cy="6" r="1.5" fill="#fff"/>
+          <rect x="28" y="18" width="16" height="6" rx="2" fill="#fde047"/>
+          <rect x="42" y="15" width="14" height="5" fill="#475569"/>
+          <rect x="42" y="19" width="4" height="6" fill="#334155"/>
+          <polygon points="58,17 65,13 62,17 67,20 60,20" fill="#facc15"/>
+        </g>
+
+        <g transform="translate(235, 42)">
+          <rect x="8" y="34" width="8" height="20" fill="#1e3a8a"/>
+          <rect x="20" y="34" width="8" height="20" fill="#1e3a8a"/>
+          <rect x="6" y="16" width="24" height="20" rx="3" fill="#2563eb"/>
+          <rect x="9" y="2" width="18" height="14" rx="3" fill="#fde047"/>
+          <rect x="7" y="-2" width="22" height="5" rx="1" fill="#1d4ed8"/>
+          <rect x="16" y="-1" width="4" height="3" fill="#facc15"/>
+          <rect x="-8" y="18" width="16" height="6" rx="2" fill="#fde047"/>
+          <rect x="-20" y="15" width="14" height="5" fill="#1e293b"/>
+        </g>
+
+        <g transform="translate(285, 64)">
+          <rect x="0" y="12" width="68" height="16" rx="4" fill="#1d4ed8"/>
+          <rect x="14" y="2" width="38" height="12" rx="3" fill="#ffffff"/>
+          <rect x="24" y="-3" width="9" height="5" fill="#ef4444"/>
+          <rect x="33" y="-3" width="9" height="5" fill="#3b82f6"/>
+          <circle cx="15" cy="29" r="6" fill="#0f172a"/>
+          <circle cx="53" cy="29" r="6" fill="#0f172a"/>
+        </g>
+      </svg>
+      <button class="btn-play">▶ Запустить Roblox Town</button>
+    </div>
+
     <div class="sync-note" id="lastSync">Последнее сохранение: ещё не запускалось</div>
 
     <div class="url-box">
-      <label>Адрес файла или сайта с игрой:</label>
-      <input id="gameUrlInput" value="game.html" onchange="saveGameUrl()">
+      <label>Адрес файла или сайта с игрой (по умолчанию index.html):</label>
+      <input id="gameUrlInput" value="index.html" onchange="saveGameUrl()">
     </div>
 
     <button class="btn btn-ghost" onclick="refreshStats()">↻ Обновить статистику</button>
     <button class="btn btn-danger" onclick="logout()">Выйти из аккаунта</button>
   </div>
-       <script>
-const DEFAULT_GAME_URL = 'game.html';
+            </div>
+            <script>
+const DEFAULT_GAME_URL = 'index.html';
 
 let mode = 'login';
 let activeUser = localStorage.getItem('rt_active_user') || null;
@@ -98,7 +148,13 @@ let activeUser = localStorage.getItem('rt_active_user') || null;
 const getAccounts = () => JSON.parse(localStorage.getItem('rt_accounts') || '{}');
 const setAccounts = (acc) => localStorage.setItem('rt_accounts', JSON.stringify(acc));
 
-document.getElementById('gameUrlInput').value = localStorage.getItem('rt_game_url') || DEFAULT_GAME_URL;
+let savedUrl = localStorage.getItem('rt_game_url');
+if (!savedUrl || savedUrl === 'game.html') {
+  savedUrl = DEFAULT_GAME_URL;
+  localStorage.setItem('rt_game_url', savedUrl);
+}
+document.getElementById('gameUrlInput').value = savedUrl;
+
 function saveGameUrl() {
   localStorage.setItem('rt_game_url', document.getElementById('gameUrlInput').value.trim() || DEFAULT_GAME_URL);
 }
@@ -217,5 +273,3 @@ if (activeUser) showCabinet();
 </script>
 </body>
 </html>
-</div>
-                                                      
