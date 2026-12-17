@@ -13,9 +13,10 @@ body{margin:0;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;backgr
 .statRow{display:flex;gap:12px;margin-top:3px;font-weight:600}
 .moneyTxt{color:#4ade80}
 .killTxt{color:#facc15}
+#saveBadge{font-size:11px;margin-top:2px;font-weight:600}
 #missionTxt{color:#38bdf8;font-weight:700;margin-top:4px;font-size:12px}
 .hintTxt{font-size:11px;color:#94a3b8;margin-top:4px}
-#fsBtn{position:absolute;top:116px;left:12px;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;z-index:20}
+#fsBtn{position:absolute;top:134px;left:12px;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;z-index:20}
 #hpBox{position:absolute;top:12px;right:12px;width:165px;padding:10px 12px;border-radius:12px;font-weight:600;font-size:13px;z-index:10;pointer-events:none}
 .hpTop{display:flex;justify-content:space-between;align-items:center}
 #hpBg{width:100%;height:8px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden;margin-top:6px}
@@ -23,7 +24,7 @@ body{margin:0;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;backgr
 #star{position:absolute;top:66px;right:12px;color:#facc15;font-size:24px;letter-spacing:2px;line-height:1;display:none;text-shadow:0 0 10px rgba(250,204,21,.85),0 2px 4px #000;pointer-events:none;z-index:20}
 @keyframes blinkStar{0%,100%{opacity:1}50%{opacity:.18}}
 .blink{animation:blinkStar .45s infinite}
-#radar{position:absolute;top:154px;left:12px;width:108px;height:108px;border-radius:50%;background:rgba(15,18,24,.8);border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:15;pointer-events:none}
+#radar{position:absolute;top:172px;left:12px;width:108px;height:108px;border-radius:50%;background:rgba(15,18,24,.8);border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 16px rgba(0,0,0,.45);z-index:15;pointer-events:none}
 #flash{position:absolute;inset:0;background:radial-gradient(circle,transparent 40%,rgba(220,38,38,.55) 100%);opacity:0;pointer-events:none;transition:.18s;z-index:5}
 #deadScr{position:absolute;inset:0;background:rgba(127,10,10,.84);backdrop-filter:blur(4px);color:#fff;display:none;align-items:center;justify-content:center;font-size:44px;font-weight:800;letter-spacing:1px;text-shadow:0 4px 20px #000;z-index:40;pointer-events:none}
 #note{position:absolute;top:74px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:20px;font-weight:600;font-size:13px;color:#fde047;opacity:0;transition:.25s;pointer-events:none;z-index:25;white-space:nowrap}
@@ -50,6 +51,7 @@ body{margin:0;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;backgr
     <span class="killTxt">Киллы: <span id="score">0</span></span>
     <span class="moneyTxt">Деньги: $<span id="money">0</span></span>
   </div>
+  <div id="saveBadge"></div>
   <div id="missionTxt">Миссия 1: Зайди в Большой Банк и наставь оружие на директора</div>
   <div class="hintTxt">1..8-Оружие, WASD, ПКМ-Обзор, ЛКМ-Атака, E-Действие, F-Авто</div>
 </div>
@@ -75,6 +77,19 @@ body{margin:0;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;backgr
 <script>
 function showNote(t){const n=document.getElementById('note');n.textContent=t;n.style.opacity=1;clearTimeout(n.t);n.t=setTimeout(()=>n.style.opacity=0,3000);}
 window.onerror=(msg,u,line)=>showNote('Ошибка строка '+line+': '+msg);
+
+const urlParams=new URLSearchParams(location.search);
+const cabinetUser=urlParams.get('user');
+const isCabinetSession=urlParams.get('from_cabinet')==='1'&&Boolean(cabinetUser);
+const saveKey=isCabinetSession?'rt_save_'+cabinetUser:null;
+const badgeEl=document.getElementById('saveBadge');
+if(isCabinetSession){
+  badgeEl.style.color='#4ade80';
+  badgeEl.textContent='☁️ Профиль: '+cabinetUser+' (автосохранение вкл.)';
+}else{
+  badgeEl.style.color='#f87171';
+  badgeEl.textContent='⚠️ Гостевой режим (прогресс не сохраняется)';
+}
 
 document.getElementById('fsBtn').onclick=()=>{
   const el=document.documentElement;
@@ -112,14 +127,6 @@ else if(type==='siren'){o.type='sine';o.frequency.setValueAtTime(580,t);o.freque
 const s=document.createElement('script');
 s.src='https://unpkg.com';
 s.onload=init;
-s.onerror=()=>showNote('Ошибка загрузки Three.js');
-document.head.appendChild(s);
-
-function init(){
-const sc=new THREE.Scene();sc.background=new THREE.Color(0x87ceeb);sc.fog=new THREE.Fog(0x87ceeb,70,220);
-const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1000);cam.rotation.order='YXZ';sc.add(cam);
-const ren=new THREE.WebGLRenderer({antialialias:true});ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
-onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);};
   const bankX=48,bankZ=-46;
 sc.add(bx(16,.1,14,0xe2e8f0,bankX,.05,bankZ));
 addWall(16,7,.5,0xcbd5e1,bankX,3.5,bankZ-7);
@@ -134,7 +141,7 @@ const banker=new THREE.Group();banker.position.set(bankX-4.5,0,bankZ-3);
 banker.add(bx(1.2,1.5,.7,0x1e293b,0,1.35,0),bx(.9,.9,.9,0xfde047,0,2.55,0));
 sc.add(banker);
 
-const safes=[];
+const safes=new Array();
 [bankX+1.5,bankX+3.8,bankX+6.1].forEach((sx,idx)=>{
 const m=bx(1.6,2.4,1.4,0x475569,sx,1.2,bankZ-5.2);sc.add(m);
 safes.push({mesh:m,opened:false,id:idx});
@@ -150,7 +157,7 @@ let medCd=0;
 sc.add(bx(16,8,10,0xffffff,0,4,-40),bx(17,.8,11,0xe53935,0,8.4,-40),bx(3.2,.9,.3,0xf44336,0,5.5,-34.9),bx(.9,3.2,.3,0xf44336,0,5.5,-34.9));cols.push({x:0,z:-40,rx:8.6,rz:5.6});
 sc.add(bx(14,7,10,0x1565c0,0,3.5,42),bx(15,.8,11,0x0d47a1,0,7.4,42),bx(4,3.5,.3,0x37474f,0,1.75,36.9));cols.push({x:0,z:42,rx:7.6,rz:5.6});
 
-const swatVans=[];
+const swatVans=new Array();
 [[-13,34],[13,34],[-13,-34]].forEach(pos=>{
 const g=new THREE.Group();g.position.set(pos[0],0,pos[1]);
 g.add(bx(3.1,2.5,5.8,0x111827,0,1.45,0),bx(3.2,.3,5.9,0x2563eb,0,1.2,0),bx(.9,.45,.9,0xef4444,0,2.9,1.4),bx(.9,.45,.9,0x3b82f6,0,2.9,.4));
@@ -160,7 +167,7 @@ swatVans.push(vObj);
 cars.push({g,dir:0,spd:24,drv:false,parked:true,type:'swat',ref:vObj});
 });
 
-const copCars=[];
+const copCars=new Array();
 [[-18,34],[18,34],[-8,34],[8,34]].forEach(pos=>{
 const g=new THREE.Group();g.position.set(pos[0],0,pos[1]);
 g.add(bx(2.6,1.1,5.2,0x0d47a1,0,.85,0),bx(2.2,.85,2.6,0xffffff,0,1.75,-.2),bx(.7,.35,.7,0xef4444,-.5,2.3,-.2),bx(.7,.35,.7,0x3b82f6,.5,2.3,-.2));
@@ -170,7 +177,7 @@ copCars.push(cObj);
 cars.push({g,dir:0,spd:31,drv:false,parked:true,type:'cop',ref:cObj});
 });
 
-const tanks=[];
+const tanks=new Array();
 [[-65,-65],[65,65]].forEach(pos=>{
 const g=new THREE.Group();g.position.set(pos[0],0,pos[1]);g.visible=false;
 const tur=new THREE.Group();tur.position.set(0,2.1,0);
@@ -179,7 +186,7 @@ g.add(bx(4.2,1.5,6.4,0x2e7d32,0,.9,0),bx(.8,1.1,6.6,0x1f2937,-2.1,.55,0),bx(.8,1
 sc.add(g);tanks.push({g,tur,cd:0,hp:500});
 });
 
-const helis=[];
+const helis=new Array();
 [[-80,80],[80,-80]].forEach(pos=>{
 const g=new THREE.Group();g.position.set(pos[0],22,pos[1]);g.visible=false;
 const rot=bx(9,.15,.45,0x111827,0,1.6,0);
@@ -187,7 +194,7 @@ g.add(bx(2.2,1.8,4.6,0x0f172a,0,0,0),bx(.6,.6,4.2,0x1e293b,0,.2,-3.8),bx(.6,.4,.
 sc.add(g);helis.push({g,rot,cd:0,hp:150});
 });
 
-const jets=[];
+const jets=new Array();
 [[-120,-20],[120,20]].forEach((pos,idx)=>{
 const g=new THREE.Group();g.position.set(pos[0],32,pos[1]);g.visible=false;
 g.add(bx(1.8,1.2,7.5,0x334155,0,0,0),bx(9.5,.2,2.6,0x475569,0,0,-.4),bx(3.2,.2,1.2,0x1e293b,0,.4,-3.2),bx(.9,.5,1.6,0x38bdf8,0,.7,1.4));
@@ -211,17 +218,59 @@ const wm=[w0,w1,w2,w3,w4,w5,w6,w7];wm.forEach((m,i)=>{m.visible=i===0;wp.add(m);
 function canUse(i){return i<6?scr>=req[i]:i===6?hasRpg:i===7?hasTaser:false;}
 function setW(i){if(i<0||i>7||!canUse(i))return;cw=i;wm.forEach((m,x)=>m.visible=x===i);for(let x=0;x<8;x++){const e=document.getElementById('w'+x);e.className='slot'+(!canUse(x)?' lock':'')+(x===i?' act':'');}}
 for(let i=0;i<8;i++)document.getElementById('w'+i).onclick=()=>setW(i);
-function addMoney(v){money+=v;document.getElementById('money').textContent=money;}
+function addMoney(v){money+=v;document.getElementById('money').textContent=money;saveGame();}
 
 let missionStep=1,hasKeycard=false,missionNpc=null;
 function spawnDispatcher(){
+  if(missionNpc)return;
   missionNpc=new THREE.Group();
   missionNpc.position.set(-48,0,-28);
   missionNpc.add(bx(1.2,1.5,.7,0x2563eb,0,1.35,0),bx(.9,.9,.9,0xfde047,0,2.55,0));
   sc.add(missionNpc);
 }
 
-function updateMissions(){
+function saveGame(){
+  if(!isCabinetSession||!saveKey)return;
+  const payload={
+    user:cabinetUser,
+    money:money,
+    scr:scr,
+    hasRpg:hasRpg,
+    hasTaser:hasTaser,
+    missionStep:missionStep,
+    updatedAt:new Date().toLocaleString()
+  };
+  try{
+    localStorage.setItem(saveKey,JSON.stringify(payload));
+    if(window.opener&&!window.opener.closed){
+      window.opener.postMessage({type:'RT_SAVE_SYNC',payload},'*');
+    }
+  }catch(e){}
+}
+
+function loadGame(){
+  if(!isCabinetSession||!saveKey)return;
+  try{
+    const raw=localStorage.getItem(saveKey);
+    if(!raw)return;
+    const d=JSON.parse(raw);
+    money=d.money||0;scr=d.scr||0;hasRpg=!!d.hasRpg;hasTaser=!!d.hasTaser;missionStep=d.missionStep||1;
+    document.getElementById('money').textContent=money;
+    document.getElementById('score').textContent=scr;
+    for(let i=2;i<6;i++)if(scr>=req[i]){const e=document.getElementById('w'+i);e.textContent=nm[i];e.classList.remove('lock');}
+    if(hasRpg){const e=document.getElementById('w6');e.textContent=nm[6];e.classList.remove('lock');}
+    if(hasTaser){const e=document.getElementById('w7');e.textContent=nm[7];e.classList.remove('lock');}
+    setW(0);
+    const mEl=document.getElementById('missionTxt');
+    if(missionStep===3){spawnDispatcher();mEl.textContent='Миссия 2: Найди сбежавшего из участка диспетчера (за западными домами)';}
+    else if(missionStep>=5){mEl.textContent='✅ Все миссии выполнены!';}
+    showNote('☁️ Прогресс профиля '+cabinetUser+' загружен!');
+  }catch(e){}
+}
+loadGame();
+window.addEventListener('beforeunload',saveGame);
+window.addEventListener('pagehide',saveGame);
+  function updateMissions(){
   const mEl=document.getElementById('missionTxt');
   if(missionStep===1&&!hasKeycard){
     if(pP.distanceTo(banker.position)<8&&cw>=2){
@@ -253,19 +302,20 @@ function interactMission(){
       if(s.opened)cnt++;
     });
     if(cnt===safes.length){
-      missionStep=3;setWnt(3);spawnDispatcher();
+      missionStep=3;setWnt(3);spawnDispatcher();saveGame();
       showNote('🚨 Банк ограблен! Новая миссия: найти сбежавшего диспетчера');
-      mEl.textContent='Миссия 2: Найди сбежавшего из участка диспетчера (прячется за западными домами)';
+      mEl.textContent='Миссия 2: Найди сбежавшего из участка диспетчера (за западными домами)';
     }
   }
   if(missionStep===4&&missionNpc&&pP.distanceTo(missionNpc.position)<4.5){
-    missionStep=5;addMoney(2500);snd('cash');
+    missionStep=5;addMoney(2500);snd('cash');saveGame();
     showNote('💬 Диспетчер: «Я сбежал из участка и прятался от банды!» (+$2500)');
     mEl.textContent='✅ Все миссии выполнены!';
     setTimeout(()=>{if(missionNpc){sc.remove(missionNpc);missionNpc=null;}},4000);
   }
 }
-  function setWnt(lvl){
+
+function setWnt(lvl){
 lvl=Math.max(0,Math.min(4,lvl));const stEl=document.getElementById('star');
 if(lvl>0){
 const prev=wnt;wnt=lvl;lostT=0;stEl.style.display='block';stEl.classList.remove('blink');stEl.textContent='★'.repeat(wnt)+'☆'.repeat(4-wnt);
@@ -299,6 +349,7 @@ for(let i=2;i<6;i++)if(scr===req[i]){const e=document.getElementById('w'+i);e.te
 if(role==='cop'){hasTaser=true;const e=document.getElementById('w7');e.textContent=nm[7];e.classList.remove('lock');}
 if(role==='cop'||role==='swat'){copK++;setWnt(wnt+1);}
 else if(!bully){civK++;if(civK>=3&&wnt<1)setWnt(1);else if(wnt>0)setWnt(wnt+1);}
+saveGame();
 }
 
 function spwBot(x,z,role,bully=false){
@@ -339,12 +390,11 @@ tanks.forEach(tk=>{if(tk.g.visible&&tk.g.position.distanceTo(pos)<11){tk.hp-=250
 helis.forEach(h=>{
 if(h.g.visible&&h.g.position.distanceTo(pos)<14){
 h.hp-=150;
-if(h.hp<=0){h.g.visible=false;addMoney(500);scr++;document.getElementById('score').textContent=scr;showNote('💥 Полицейский вертолёт взорван из РПГ! +$500');}
+if(h.hp<=0){h.g.visible=false;addMoney(500);scr++;document.getElementById('score').textContent=scr;saveGame();showNote('💥 Полицейский вертолёт взорван из РПГ! +$500');}
 }
 });
-}
-
-let shotCd=0;
+  }
+  let shotCd=0;
 function hit(){
 if(drvCar||shotCd>0)return;
 sw=.4;
@@ -370,8 +420,9 @@ if(dir.dot(toB)>.92){b.hp-=dmg;b.ang=true;if(b.hp<=0){b.dead=true;b.g.rotation.x
 }
 });
 }
-  }
-  const keys={};
+}
+
+const keys={};
 oncontextmenu=e=>e.preventDefault();
 onmousedown=e=>{if(e.target.closest('#bar,#joy,#mBtns,#fsBtn'))return;if(e.button===2)rmb=true;if(e.button===0){fh=true;hit();}};
 onmouseup=e=>{if(e.button===2)rmb=false;if(e.button===0)fh=false;};
@@ -389,6 +440,25 @@ document.getElementById('bCar').onclick=toggleCar;
 document.getElementById('bHit').onclick=()=>{interactMission();hit();};
 document.getElementById('bJmp').onclick=()=>{if(gr&&!drvCar){vY=9;gr=false;snd('jump');}};
 
+let jX=0,jY=0,tLook=null,lx=0,ly=0;
+const joy=document.getElementById('joy'),stick=document.getElementById('stick');
+joy.ontouchstart=joy.ontouchmove=e=>{
+e.preventDefault();
+const r=joy.getBoundingClientRect(),t=e.targetTouches[0];
+const dx=Math.max(-30,Math.min(30,t.clientX-r.left-46));
+const dy=Math.max(-30,Math.min(30,t.clientY-r.top-46));
+stick.style.transform=`translate(${dx}px,${dy}px)`;
+jX=dx/30;jY=dy/30;
+};
+joy.ontouchend=()=>{stick.style.transform='';jX=jY=0;};
+ren.domElement.ontouchstart=e=>{const t=e.changedTouches[0];tLook=t.identifier;lx=t.clientX;ly=t.clientY;};
+ren.domElement.ontouchmove=e=>{
+for(const t of e.changedTouches)if(t.identifier===tLook){
+yw-=(t.clientX-lx)*.006;pt=Math.max(-1.2,Math.min(1.2,pt-(t.clientY-ly)*.006));lx=t.clientX;ly=t.clientY;
+}
+};
+
+const rCtx=document.getElementById('radar').getContext('2d');
 let lastT=performance.now();
 function animate(now){
 requestAnimationFrame(animate);
@@ -404,17 +474,17 @@ if(s.cd<=0&&pP.distanceTo(new THREE.Vector3(s.x,0,s.z))<2.5){s.cd=25;addMoney(s.
 if(medCd>0)medCd-=dt;
 if(medCd<=0&&pP.distanceTo(medStand.position)<2.5&&hp<100){medCd=10;setHp(100);snd('cash');showNote('✚ Здоровье восстановлено!');}
 if(!hasRpg&&pP.distanceTo(rpgStand.position)<2.5){
-if(money>=20000){addMoney(-20000);hasRpg=true;const e=document.getElementById('w6');e.textContent=nm[6];e.classList.remove('lock');setW(6);snd('cash');showNote('☢ Куплен РПГ-7!');}
+if(money>=20000){addMoney(-20000);hasRpg=true;const e=document.getElementById('w6');e.textContent=nm[6];e.classList.remove('lock');setW(6);snd('cash');saveGame();showNote('☢ Куплен РПГ-7!');}
 }
 
+const fIn=(keys['w']?1:0)-(keys['s']?1:0)-jY;
+const sIn=(keys['d']?1:0)-(keys['a']?1:0)+jX;
+
 if(drvCar){
-if(keys['w'])carSpd=Math.min(drvCar.spd,carSpd+22*dt);
-else if(keys['s'])carSpd=Math.max(-14,carSpd-24*dt);
+if(fIn>0.1)carSpd=Math.min(drvCar.spd,carSpd+22*fIn*dt);
+else if(fIn<-0.1)carSpd=Math.max(-14,carSpd+24*fIn*dt);
 else carSpd*=.94;
-if(Math.abs(carSpd)>.5){
-if(keys['a'])drvCar.g.rotation.y+=2.2*dt*(carSpd>0?1:-1);
-if(keys['d'])drvCar.g.rotation.y-=2.2*dt*(carSpd>0?1:-1);
-}
+if(Math.abs(carSpd)>.5&&Math.abs(sIn)>0.1)drvCar.g.rotation.y-=2.2*sIn*dt*(carSpd>0?1:-1);
 drvCar.g.position.x-=Math.sin(drvCar.g.rotation.y)*carSpd*dt;
 drvCar.g.position.z-=Math.cos(drvCar.g.rotation.y)*carSpd*dt;
 pP.copy(drvCar.g.position);
@@ -422,9 +492,9 @@ cam.position.set(pP.x+Math.sin(yw)*7,3.8,pP.z+Math.cos(yw)*7);
 cam.rotation.set(-.25,yw,0);
 }else{
 const fwd=new THREE.Vector3(-Math.sin(yw),0,-Math.cos(yw)),rgt=new THREE.Vector3(Math.cos(yw),0,-Math.sin(yw));
-const mv=new THREE.Vector3();
-if(keys['w'])mv.add(fwd);if(keys['s'])mv.sub(fwd);if(keys['d'])mv.add(rgt);if(keys['a'])mv.sub(rgt);
-if(mv.length()>0)mv.normalize().multiplyScalar(11*dt);
+const mv=new THREE.Vector3().addScaledVector(fwd,fIn).addScaledVector(rgt,sIn);
+if(mv.length()>1)mv.normalize();
+mv.multiplyScalar(11*dt);
 const nx=pP.x+mv.x,nz=pP.z+mv.z;
 if(!cols.some(c=>Math.abs(nx-c.x)<c.rx&&Math.abs(pP.z-c.z)<c.rz))pP.x=Math.max(-90,Math.min(90,nx));
 if(!cols.some(c=>Math.abs(pP.x-c.x)<c.rx&&Math.abs(nz-c.z)<c.rz))pP.z=Math.max(-90,Math.min(90,nz));
@@ -482,6 +552,21 @@ if(Math.abs(b.g.position.x)>75||Math.abs(b.g.position.z)>75)b.dir+=Math.PI;
 });
 
 updateMissions();
+
+rCtx.clearRect(0,0,108,108);
+rCtx.save();rCtx.translate(54,54);rCtx.rotate(yw);
+const dot=(x,z,c,sz=3)=>{
+const rx=(x-pP.x)*.65,rz=(z-pP.z)*.65;
+if(Math.hypot(rx,rz)<48){rCtx.fillStyle=c;rCtx.beginPath();rCtx.arc(rx,rz,sz,0,6.28);rCtx.fill();}
+};
+dot(bankX,bankZ,'#38bdf8',4);
+if(missionNpc)dot(missionNpc.position.x,missionNpc.position.z,'#facc15',4);
+cars.forEach(c=>dot(c.g.position.x,c.g.position.z,'#a855f7',2.5));
+bots.forEach(b=>{if(!b.dead)dot(b.g.position.x,b.g.position.z,b.role==='cop'||b.role==='swat'?'#3b82f6':'#ef4444',2.5);});
+helis.forEach(h=>{if(h.g.visible)dot(h.g.position.x,h.g.position.z,'#f43f5e',4);});
+rCtx.restore();
+rCtx.fillStyle='#4ade80';rCtx.beginPath();rCtx.arc(54,54,3.5,0,6.28);rCtx.fill();
+
 ren.render(sc,cam);
 }
 requestAnimationFrame(animate);
