@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roblox Town — Личный кабинет</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at top,#1e293b,#090d16);color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:460px;background:rgba(15,23,42,.82);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.logo{font-size:28px;font-weight:800;color:#facc15;text-align:center;margin:0 0 4px;letter-spacing:.5px}
+.sub{font-size:13px;color:#94a3b8;text-align:center;margin-bottom:22px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;background:rgba(0,0,0,.25);padding:5px;border-radius:12px}
+.tab{flex:1;padding:9px;border:none;border-radius:9px;background:transparent;color:#94a3b8;font-weight:600;font-size:13.5px;cursor:pointer;transition:.15s}
+.tab.act{background:#2563eb;color:#fff}
+label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:5px;font-weight:600}
+input{width:100%;padding:12px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;font-size:14px;margin-bottom:14px;outline:none;transition:.15s}
+input:focus{border-color:#3b82f6}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:700;font-size:14.5px;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:linear-gradient(90deg,#2563eb,#3b82f6);color:#fff}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-play{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-size:16px;padding:15px;box-shadow:0 6px 20px rgba(34,197,94,.35)}
+.btn-play:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#e2e8f0;margin-top:10px;font-size:13px}
+.btn-danger{background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.45);color:#fca5a5;margin-top:10px;font-size:13px}
+.msg{font-size:12.5px;text-align:center;margin-bottom:12px;min-height:18px;color:#f87171}
+.profile-head{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);padding:12px 16px;border-radius:14px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08)}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#facc15,#f97316);color:#0f172a;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.p-info{flex:1;margin-left:12px}
+.p-name{font-weight:700;font-size:16px;color:#fff}
+.p-status{font-size:11.5px;color:#4ade80}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stat{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);padding:12px 14px;border-radius:12px}
+.stat span{display:block;font-size:11.5px;color:#94a3b8}
+.stat b{display:block;font-size:18px;margin-top:4px;color:#f8fafc}
+.stat b.money{color:#4ade80}
+.stat b.kills{color:#facc15}
+.sync-note{font-size:11.5px;color:#94a3b8;text-align:center;margin-top:12px;line-height:1.4}
+.url-box{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="authScreen">
+    <h1 class="logo">Roblox Town</h1>
+    <div class="sub">Личный кабинет игрока и облачные сохранения</div>
+    
+    <div class="tabs">
+      <button class="tab act" id="tLogin" onclick="setMode('login')">Вход</button>
+      <button class="tab" id="tReg" onclick="setMode('reg')">Регистрация</button>
+    </div>
+
+    <div class="msg" id="authMsg"></div>
+
+    <label>Никнейм игрока</label>
+    <input id="inpUser" placeholder="Например: ProGamer2026" autocomplete="username">
+
+    <label>Пароль</label>
+    <input id="inpPass" type="password" placeholder="Введите пароль" autocomplete="current-password">
+
+    <button class="btn btn-primary" id="submitBtn" onclick="handleAuth()">Войти в кабинет</button>
+  </div>
+
+  <div id="cabScreen" style="display:none">
+    <div class="profile-head">
+      <div class="avatar" id="avatarLetter">P</div>
+      <div class="p-info">
+        <div class="p-name" id="profName">Игрок</div>
+        <div class="p-status">● Профиль готов к сохранению</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="stat"><span>Деньги в игре</span><b class="money" id="stMoney">$0</b></div>
+      <div class="stat"><span>Киллы</span><b class="kills" id="stKills">0</b></div>
+      <div class="stat"><span>Прогресс миссий</span><b id="stMission">Миссия 1</b></div>
+      <div class="stat"><span>Спецоружие</span><b id="stWeapons">Нет</b></div>
+    </div>
+
+    <button class="btn btn-play" onclick="launchGame()">▶ Запустить Roblox Town</button>
+    <div class="sync-note" id="lastSync">Последнее сохранение: ещё не запускалось</div>
+
+    <div class="url-box">
+      <label>Адрес файла или сайта с игрой:</label>
+      <input id="gameUrlInput" value="game.html" onchange="saveGameUrl()">
+    </div>
+
+    <button class="btn btn-ghost" onclick="refreshStats()">↻ Обновить статистику</button>
+    <button class="btn btn-danger" onclick="logout()">Выйти из аккаунта</button>
+  </div>
+       <script>
+const DEFAULT_GAME_URL = 'game.html';
+
+let mode = 'login';
+let activeUser = localStorage.getItem('rt_active_user') || null;
+
+const getAccounts = () => JSON.parse(localStorage.getItem('rt_accounts') || '{}');
+const setAccounts = (acc) => localStorage.setItem('rt_accounts', JSON.stringify(acc));
+
+document.getElementById('gameUrlInput').value = localStorage.getItem('rt_game_url') || DEFAULT_GAME_URL;
+function saveGameUrl() {
+  localStorage.setItem('rt_game_url', document.getElementById('gameUrlInput').value.trim() || DEFAULT_GAME_URL);
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('authMsg').textContent = '';
+  document.getElementById('tLogin').className = 'tab' + (m === 'login' ? ' act' : '');
+  document.getElementById('tReg').className = 'tab' + (m === 'reg' ? ' act' : '');
+  document.getElementById('submitBtn').textContent = m === 'login' ? 'Войти в кабинет' : 'Зарегистрироваться';
+}
+
+function handleAuth() {
+  const user = document.getElementById('inpUser').value.trim();
+  const pass = document.getElementById('inpPass').value.trim();
+  const msg = document.getElementById('authMsg');
+
+  if (user.length < 2 || pass.length < 3) {
+    msg.textContent = 'Никнейм от 2 символов, пароль от 3 символов.';
+    return;
+  }
+
+  const accounts = getAccounts();
+
+  if (mode === 'reg') {
+    if (accounts[user]) {
+      msg.textContent = 'Этот никнейм уже занят!';
+      return;
+    }
+    accounts[user] = { pass };
+    setAccounts(accounts);
+  } else {
+    if (!accounts[user] || accounts[user].pass !== pass) {
+      msg.textContent = 'Неверный никнейм или пароль!';
+      return;
+    }
+  }
+
+  activeUser = user;
+  localStorage.setItem('rt_active_user', user);
+  showCabinet();
+}
+
+function showCabinet() {
+  if (!activeUser) return;
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('cabScreen').style.display = 'block';
+  document.getElementById('profName').textContent = activeUser;
+  document.getElementById('avatarLetter').textContent = activeUser[0].toUpperCase();
+  refreshStats();
+}
+
+function refreshStats() {
+  if (!activeUser) return;
+  const raw = localStorage.getItem('rt_save_' + activeUser);
+  if (!raw) {
+    document.getElementById('stMoney').textContent = '$0';
+    document.getElementById('stKills').textContent = '0';
+    document.getElementById('stMission').textContent = 'Миссия 1 (Банк)';
+    document.getElementById('stWeapons').textContent = 'Нет';
+    document.getElementById('lastSync').textContent = 'Сохранений пока нет — нажмите «Запустить Roblox Town»';
+    return;
+  }
+
+  const data = JSON.parse(raw);
+  document.getElementById('stMoney').textContent = '$' + (data.money || 0);
+  document.getElementById('stKills').textContent = data.scr || 0;
+
+  let mText = 'Миссия 1 (Банк)';
+  if (data.missionStep === 2) mText = 'Миссия 1 (Сейфы)';
+  else if (data.missionStep === 3 || data.missionStep === 4) mText = 'Миссия 2 (Диспетчер)';
+  else if (data.missionStep >= 5) mText = 'Все выполнены ✅';
+  document.getElementById('stMission').textContent = mText;
+
+  const wp = [];
+  if (data.hasRpg) wp.push('РПГ-7');
+  if (data.hasTaser) wp.push('Шокер');
+  document.getElementById('stWeapons').textContent = wp.length ? wp.join(', ') : 'Обычное';
+
+  if (data.updatedAt) {
+    document.getElementById('lastSync').textContent = 'Последнее сохранение: ' + data.updatedAt;
+  }
+}
+
+function launchGame() {
+  if (!activeUser) return;
+  const baseUrl = document.getElementById('gameUrlInput').value.trim() || DEFAULT_GAME_URL;
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  const targetUrl = `${baseUrl}${separator}from_cabinet=1&user=${encodeURIComponent(activeUser)}`;
+  window.open(targetUrl, '_blank');
+}
+
+function logout() {
+  activeUser = null;
+  localStorage.removeItem('rt_active_user');
+  document.getElementById('cabScreen').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'block';
+  document.getElementById('inpPass').value = '';
+}
+
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'RT_SAVE_SYNC' && e.data.payload) {
+    const p = e.data.payload;
+    if (p.user === activeUser) {
+      localStorage.setItem('rt_save_' + activeUser, JSON.stringify(p));
+      refreshStats();
+    }
+  }
+});
+
+window.addEventListener('storage', (e) => {
+  if (activeUser && e.key === 'rt_save_' + activeUser) refreshStats();
+});
+
+if (activeUser) showCabinet();
+</script>
+</body>
+</html>
+</div>
+                                                      
