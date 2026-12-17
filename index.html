@@ -125,8 +125,6 @@ else if(type==='siren'){o.type='sine';o.frequency.setValueAtTime(580,t);o.freque
 }
 
 const s=document.createElement('script');
-s.src='https://unpkg.com';
-s.onload=init;
   const bankX=48,bankZ=-46;
 sc.add(bx(16,.1,14,0xe2e8f0,bankX,.05,bankZ));
 addWall(16,7,.5,0xcbd5e1,bankX,3.5,bankZ-7);
@@ -141,7 +139,7 @@ const banker=new THREE.Group();banker.position.set(bankX-4.5,0,bankZ-3);
 banker.add(bx(1.2,1.5,.7,0x1e293b,0,1.35,0),bx(.9,.9,.9,0xfde047,0,2.55,0));
 sc.add(banker);
 
-const safes=new Array();
+const safes=[];
 [bankX+1.5,bankX+3.8,bankX+6.1].forEach((sx,idx)=>{
 const m=bx(1.6,2.4,1.4,0x475569,sx,1.2,bankZ-5.2);sc.add(m);
 safes.push({mesh:m,opened:false,id:idx});
@@ -157,7 +155,7 @@ let medCd=0;
 sc.add(bx(16,8,10,0xffffff,0,4,-40),bx(17,.8,11,0xe53935,0,8.4,-40),bx(3.2,.9,.3,0xf44336,0,5.5,-34.9),bx(.9,3.2,.3,0xf44336,0,5.5,-34.9));cols.push({x:0,z:-40,rx:8.6,rz:5.6});
 sc.add(bx(14,7,10,0x1565c0,0,3.5,42),bx(15,.8,11,0x0d47a1,0,7.4,42),bx(4,3.5,.3,0x37474f,0,1.75,36.9));cols.push({x:0,z:42,rx:7.6,rz:5.6});
 
-const swatVans=new Array();
+const swatVans=[];
 [[-13,34],[13,34],[-13,-34]].forEach(pos=>{
 const g=new THREE.Group();g.position.set(pos[0],0,pos[1]);
 g.add(bx(3.1,2.5,5.8,0x111827,0,1.45,0),bx(3.2,.3,5.9,0x2563eb,0,1.2,0),bx(.9,.45,.9,0xef4444,0,2.9,1.4),bx(.9,.45,.9,0x3b82f6,0,2.9,.4));
@@ -167,7 +165,7 @@ swatVans.push(vObj);
 cars.push({g,dir:0,spd:24,drv:false,parked:true,type:'swat',ref:vObj});
 });
 
-const copCars=new Array();
+const copCars=[];
 [[-18,34],[18,34],[-8,34],[8,34]].forEach(pos=>{
 const g=new THREE.Group();g.position.set(pos[0],0,pos[1]);
 g.add(bx(2.6,1.1,5.2,0x0d47a1,0,.85,0),bx(2.2,.85,2.6,0xffffff,0,1.75,-.2),bx(.7,.35,.7,0xef4444,-.5,2.3,-.2),bx(.7,.35,.7,0x3b82f6,.5,2.3,-.2));
@@ -177,7 +175,7 @@ copCars.push(cObj);
 cars.push({g,dir:0,spd:31,drv:false,parked:true,type:'cop',ref:cObj});
 });
 
-const tanks=new Array();
+const tanks=[];
 [[-65,-65],[65,65]].forEach(pos=>{
 const g=new THREE.Group();g.position.set(pos[0],0,pos[1]);g.visible=false;
 const tur=new THREE.Group();tur.position.set(0,2.1,0);
@@ -186,7 +184,7 @@ g.add(bx(4.2,1.5,6.4,0x2e7d32,0,.9,0),bx(.8,1.1,6.6,0x1f2937,-2.1,.55,0),bx(.8,1
 sc.add(g);tanks.push({g,tur,cd:0,hp:500});
 });
 
-const helis=new Array();
+const helis=[];
 [[-80,80],[80,-80]].forEach(pos=>{
 const g=new THREE.Group();g.position.set(pos[0],22,pos[1]);g.visible=false;
 const rot=bx(9,.15,.45,0x111827,0,1.6,0);
@@ -194,7 +192,7 @@ g.add(bx(2.2,1.8,4.6,0x0f172a,0,0,0),bx(.6,.6,4.2,0x1e293b,0,.2,-3.8),bx(.6,.4,.
 sc.add(g);helis.push({g,rot,cd:0,hp:150});
 });
 
-const jets=new Array();
+const jets=[];
 [[-120,-20],[120,20]].forEach((pos,idx)=>{
 const g=new THREE.Group();g.position.set(pos[0],32,pos[1]);g.visible=false;
 g.add(bx(1.8,1.2,7.5,0x334155,0,0,0),bx(9.5,.2,2.6,0x475569,0,0,-.4),bx(3.2,.2,1.2,0x1e293b,0,.4,-3.2),bx(.9,.5,1.6,0x38bdf8,0,.7,1.4));
@@ -232,19 +230,12 @@ function spawnDispatcher(){
 function saveGame(){
   if(!isCabinetSession||!saveKey)return;
   const payload={
-    user:cabinetUser,
-    money:money,
-    scr:scr,
-    hasRpg:hasRpg,
-    hasTaser:hasTaser,
-    missionStep:missionStep,
-    updatedAt:new Date().toLocaleString()
+    user:cabinetUser,money:money,scr:scr,hasRpg:hasRpg,hasTaser:hasTaser,
+    missionStep:missionStep,updatedAt:new Date().toLocaleString()
   };
   try{
     localStorage.setItem(saveKey,JSON.stringify(payload));
-    if(window.opener&&!window.opener.closed){
-      window.opener.postMessage({type:'RT_SAVE_SYNC',payload},'*');
-    }
+    if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'RT_SAVE_SYNC',payload},'*');
   }catch(e){}
 }
 
