@@ -124,6 +124,61 @@ function snd(type){
     o.connect(g);g.connect(actx.destination);
     if(type==='punch'){o.type='triangle';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.01,t+.12);o.start(t);o.stop(t+.12);}
     else if(type==='gun'){o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(75,t+.14);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.01,t+.14);o.start(t);o.stop(t+.14);}
+<div id="msnModal">
+  <div class="glass mCard">
+    <h3>❄️ Миссия 1: Зимний Банк</h3>
+    <p>Зимняя карта: устрани охрану → забери карту у кассира → лабиринт → сейф (10 сек) → гони по трассе 1 км.<br><b style="color:#4ade80">Награда: $120 000</b></p>
+    <button class="mGo" id="startBankBtn">❄️ Начать Зимний Банк</button>
+    <h3 style="color:#facc15">⭐ Миссия 2: Охота за звёздами</h3>
+    <p>Найди диспетчера в городе, устрани цель и уйди от 5★ погони.<br><b style="color:#4ade80">Награда: $50 000</b></p>
+    <button class="mGo" id="startHuntBtn" style="background:linear-gradient(90deg,#d97706,#dc2626)">⭐ Начать Охоту</button>
+    <h3 style="color:#c084fc">💎 Миссия 3: Кристаллы</h3>
+    <p>Ювелирный: нейтрализуй охрану → разбей витрину → забери карту → кабинет камер → взломай ПК (прыжок на ❗) → гони 1 км.<br><b style="color:#4ade80">Награда: $90 000</b></p>
+    <button class="mGo" id="startGemBtn" style="background:linear-gradient(90deg,#7e22ce,#db2777)">💎 Начать Кристаллы</button>
+    <button class="mCls" id="closeMsnBtn">Закрыть</button>
+  </div>
+</div>
+<div id="hackModal">
+  <div class="glass mCard">
+    <h3 style="color:#facc15">💻 Взлом терминала</h3>
+    <p>Нажми <b>ПРЫЖОК</b>, когда появится <b>❗</b>!</p>
+    <div id="hackIcon" style="font-size:56px;margin:16px 0;height:72px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);border-radius:12px">⏳</div>
+    <button class="mGo" id="hackJumpBtn" style="background:#eab308;color:#000">🦘 ПРЫГНУТЬ (ВЗЛОМ)</button>
+  </div>
+</div>
+<div id="hpBox" class="glass"><div class="hpTop"><span>✚ Здоровье</span><span id="hpTxt">100</span></div><div id="hpBg"><div id="hpBar"></div></div></div>
+<div id="star">★☆☆☆☆</div><canvas id="radar" width="108" height="108"></canvas>
+<div id="bar">
+  <div class="slot act" id="w0">1.Кулаки</div><div class="slot" id="w1">2.Меч</div><div class="slot lock" id="w2">3.Пистолет(2)</div><div class="slot lock" id="w3">4.Узи(5)</div>
+  <div class="slot lock" id="w4">5.Дробовик(9)</div><div class="slot lock" id="w5">6.Бластер(14)</div><div class="slot lock" id="w6">7.☢ РПГ($200000)</div><div class="slot lock" id="w7">8.⚡ Шокер</div>
+</div>
+<div id="joy"><div id="stick"></div></div>
+<div id="mBtns"><div class="mBtn" id="bCar">АВТО</div><div class="mBtn" id="bHit">УДАР</div><div class="mBtn" id="bJmp">ПРЫЖОК</div></div>
+<script>
+function showNote(t){const n=document.getElementById('note');n.textContent=t;n.style.opacity=1;clearTimeout(n.t);n.t=setTimeout(()=>n.style.opacity=0,2800);}
+window.onerror=(msg,u,line)=>showNote('Ошибка строка '+line+': '+msg);
+
+document.getElementById('fsBtn').onclick=()=>{
+  const el=document.documentElement;
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+    const p=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;
+    if(p&&p.catch)p.catch(()=>showNote('Поверни экран горизонтально'));
+  }else{
+    if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }
+};
+
+const AC=window.AudioContext||window.webkitAudioContext;
+let actx=null;
+function snd(type){
+  try{
+    if(!actx)actx=new AC();
+    if(actx.state==='suspended')actx.resume();
+    const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.connect(g);g.connect(actx.destination);
+    if(type==='punch'){o.type='triangle';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.01,t+.12);o.start(t);o.stop(t+.12);}
+    else if(type==='gun'){o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(75,t+.14);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.01,t+.14);o.start(t);o.stop(t+.14);}
     else if(type==='laser'){o.type='sine';o.frequency.setValueAtTime(1100,t);o.frequency.exponentialRampToValueAtTime(180,t+.25);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.01,t+.25);o.start(t);o.stop(t+.25);}
     else if(type==='boom'){o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(24,t+.55);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.01,t+.55);o.start(t);o.stop(t+.55);}
     else if(type==='taser'){o.type='square';o.frequency.setValueAtTime(950,t);o.frequency.setValueAtTime(1350,t+.06);o.frequency.setValueAtTime(800,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.01,t+.22);o.start(t);o.stop(t+.22);}
@@ -336,9 +391,87 @@ function buildWorld(loc){
   });
 }
 
+const bots=[];
 const req=[0,0,2,5,9,14],nm=['1.Кулаки','2.Меч','3.Пистолет','4.Узи','5.Дробовик','6.Бластер','7.РПГ-7','8.Шокер'];
 let hasRpg=false,hasTaser=false,money=0,cw=0,scr=0,civK=0,wnt=0,copK=0,lostT=0;
 let bankDone=false,huntDone=false,gemDone=false,chasePending=false;
+const wp=new THREE.Group();wp.position.set(.55,-.45,-.7);cam.add(wp);
+const w0=new THREE.Group(),w1=new THREE.Group(),w2=new THREE.Group(),w3=new THREE.Group(),w4=new THREE.Group(),w5=new THREE.Group(),w6=new THREE.Group(),w7=new THREE.Group();
+w0.add(bx(.3,.3,.75,0xffeb3b,0,0,-.05));
+w1.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.14,1.35,.05,0xe0e0e0,0,.55,-.25));
+w2.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.14,.16,.55,0x616161,0,.2,-.35));
+w3.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.18,.22,.65,0x37474f,0,.2,-.35));
+w4.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.18,.22,.95,0x5d4037,0,.18,-.45));
+w5.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.24,.3,.75,0x1565c0,0,.15,-.35));
+w6.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.22,.22,1.45,0x2e7d32,0,.22,-.3),bx(.34,.34,.35,0x5d4037,0,.22,-.95));
+w7.add(bx(.28,.28,.8,0xffeb3b,0,0,.1),bx(.18,.18,.48,0xffeb3b,0,.2,-.32),bx(.12,.08,.12,0x29b6f6,0,.22,-.58));
+const wm=[w0,w1,w2,w3,w4,w5,w6,w7];wm.forEach((m,i)=>{m.visible=i===0;wp.add(m);});
+
+function saveGame(){
+  const spec=[];if(hasRpg)spec.push('РПГ-7');if(hasTaser)spec.push('Шокер');
+  const mText=bankDone&&huntDone&&gemDone?'Все миссии пройдены':(bankDone?'Миссия 1 (Банк) ':'')+(huntDone?'Миссия 2 (Охота) ':'')+(gemDone?'Миссия 3 (Кристаллы)':'')||'Нет';
+  const data={money,scr,hasRpg,hasTaser,bankDone,huntDone,gemDone,missionText:mText,specText:spec.length?spec.join(', '):'Нет'};
+  try{
+    localStorage.setItem('roblox_town_save',JSON.stringify(data));
+    if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.CloudStorage)Telegram.WebApp.CloudStorage.setItem('roblox_town_save',JSON.stringify(data));
+  }catch(e){}
+}
+
+function loadGame(){
+  try{
+    const raw=localStorage.getItem('roblox_town_save');if(!raw)return;
+    const d=JSON.parse(raw);money=d.money||0;scr=d.scr||0;hasRpg=!!d.hasRpg;hasTaser=!!d.hasTaser;
+    bankDone=!!d.bankDone;huntDone=!!d.huntDone;gemDone=!!d.gemDone;
+    document.getElementById('money').textContent=money;document.getElementById('score').textContent=scr;
+    for(let i=2;i<6;i++)if(scr>=req[i]){const e=document.getElementById('w'+i);e.textContent=nm[i];e.classList.remove('lock');}
+    if(hasRpg){const e=document.getElementById('w6');e.textContent=nm[6];e.classList.remove('lock');}
+    if(hasTaser){const e=document.getElementById('w7');e.textContent=nm[7];e.classList.remove('lock');}
+  }catch(e){}
+}
+loadGame();
+document.getElementById('cabBtn').onclick=()=>{saveGame();location.href='cabinet.html';};
+function canUse(i){return i<6?scr>=req[i]:i===6?hasRpg:i===7?hasTaser:false;}
+function setW(i){if(i<0||i>7||!canUse(i))return;cw=i;wm.forEach((m,x)=>m.visible=x===i);for(let x=0;x<8;x++){const e=document.getElementById('w'+x);e.classList.toggle('act',x===i);}}
+for(let i=0;i<8;i++)document.getElementById('w'+i).onclick=()=>setW(i);
+function addMoney(v){money+=v;document.getElementById('money').textContent=money;saveGame();}
+
+function setWnt(lvl){
+  lvl=Math.max(0,Math.min(5,lvl));const stEl=document.getElementById('star');
+  if(lvl>0){
+    const prev=wnt;wnt=lvl;lostT=0;stEl.style.display='block';stEl.classList.remove('blink');stEl.textContent='★'.repeat(wnt)+'☆'.repeat(5-wnt);
+    bots.forEach(b=>{if((b.role==='cop'||b.role==='swat')&&!b.dead)b.ang=true;});
+    if(wnt>=1&&prev<1){
+      snd('siren');
+      copCars.forEach((cc,idx)=>{cc.act=true;const a=idx*1.5;cc.trg.set(Math.max(-68,Math.min(68,pP.x+Math.cos(a)*18)),0,Math.max(-68,Math.min(68,pP.z+Math.sin(a)*18)));});
+      showNote('Розыск ★☆☆☆☆! Выехали патрульные машины!');
+    }
+    if(wnt>=2&&prev<2){
+      snd('siren');
+      helis.forEach((h,idx)=>{h.g.visible=true;h.g.position.set(idx===0?-85:85,22,idx===0?85:-85);});
+      if(prev===1)showNote('Розыск ★★☆☆☆! В небе полицейские вертолёты!');
+    }
+    if(wnt>=3&&prev<3){
+      snd('siren');
+      swatVans.forEach((v,idx)=>{v.act=true;const a=idx*2.1;v.trg.set(Math.max(-68,Math.min(68,pP.x+Math.cos(a)*16)),0,Math.max(-68,Math.min(68,pP.z+Math.sin(a)*16)));});
+      if(prev===2)showNote('Розыск ★★★☆☆! Выехала колонна SWAT!');
+    }
+    if(wnt>=4&&prev<4){
+      snd('boom');
+      tanks.forEach((tk,idx)=>{tk.g.visible=true;tk.hp=500;tk.g.position.set(idx===0?-72:72,0,idx===0?-72:72);});
+      if(prev===3)showNote('Розыск ★★★★☆! В город вошли танки!');
+    }
+    if(wnt>=5&&prev<5){
+      snd('siren');
+      jets.forEach((j,idx)=>{j.g.visible=true;j.g.position.set(idx===0?-120:120,32,pP.z);});
+      showNote('РОЗЫСК ★★★★★! Истребители и вся армия в атаке!');
+    }
+  }else{
+    wnt=0;copK=civK=lostT=0;stEl.style.display='none';stEl.classList.remove('blink');
+    copCars.forEach(cc=>cc.act=false);swatVans.forEach(v=>v.act=false);
+    tanks.forEach(tk=>tk.g.visible=false);helis.forEach(h=>h.g.visible=false);jets.forEach(j=>j.g.visible=false);
+    bots.forEach(b=>{if(b.role==='cop'&&!b.dead)b.ang=false;if(b.role==='swat'&&!b.dead){worldGrp.remove(b.g);b.dead=true;}});
+  }
+}
 function addK(role,bully){
   scr++;document.getElementById('score').textContent=scr;
   addMoney(role==='swat'?150:role==='cop'?80:bully?60:35);
@@ -405,118 +538,6 @@ function setHp(v){
     pP.set(0,3,-30);vx=vy=vz=0;pStun=0;setHp(100);setW(0);setWnt(0);
   }
 }
-
-
-function toggleCar(){
-  if(drvCar){pP.set(drvCar.g.position.x+3.2,0,drvCar.g.position.z);drvCar.drv=false;drvCar=null;carSpd=0;wp.visible=true;showNote('Вы вышли из машины');}
-  else{
-    const c=cars.find(x=>x.g.position.distanceTo(pP)<6);
-    if(c){
-      drvCar=c;c.drv=true;carSpd=0;pP.visible=false;yw=c.g.rotation.y;snd('car');
-      if(chasePending){
-        chasePending=false;setWnt(5);
-        for(let i=0;i<6;i++)spwBot('cop',pP.x+(Math.random()-.5)*25,pP.z+12+Math.random()*15);
-        showNote('🚨 ТРЕВОГА ★★★★★! Копы на хвосте — гони по трассе 1 км!');
-      }else showNote('Вы сели за руль! WASD/Джойстик — Езда, F — Выйти');
-    }
-  }
-}
-
-function tryHackJump(){
-  if(!hackOpen)return false;
-  if(hackReady){
-    hackOpen=false;document.getElementById('hackModal').style.display='none';
-    mStep=6;chasePending=true;if(evacZone)evacZone.visible=true;snd('cash');
-    showNote('💻 Двери открыты! Беги в спорткар у входа!');
-  }else{
-    hackT=0;snd('hurt');showNote('Рано! Жди значок ❗ на экране!');
-  }
-  return true;
-}
-document.getElementById('hackJumpBtn').onclick=tryHackJump;
-
-function tryInteract(){
-  if(mType===1&&mStep===3&&hasCard&&safeGrp&&pP.distanceTo(safeGrp.position)<4.5){
-    mStep=4;lootT=0;snd('cash');
-    showNote('Сейф открыт! Стой рядом 10 сек, чтобы собрать $120 000!');
-    return true;
-  }
-  if(mType===3&&mStep===2&&gemGlass&&pP.distanceTo(gemGlass.position)<4.2){
-    worldGrp.remove(gemGlass);gemGlass=null;if(gemMesh)gemMesh.visible=false;
-    mStep=3;snd('boom');
-    showNote('💎 Витрина разбита! Наведи любую пушку на сотрудника!');
-    return true;
-  }
-  if(mType===3&&mStep===5&&camPc&&pP.distanceTo(camPc.position)<4.2&&!hackOpen){
-    hackOpen=true;hackReady=false;hackT=0;
-    document.getElementById('hackIcon').textContent='⏳';
-    document.getElementById('hackModal').style.display='flex';
-    return true;
-  }
-  return false;
-}
-
-oncontextmenu=e=>e.preventDefault();
-onmousedown=e=>{if(e.target.closest('#bar,#joy,#mBtns,.topBtns,#msnModal,#hackModal'))return;if(e.button===2)rmb=true;if(e.button===0){fh=true;hit();}};
-onmouseup=e=>{if(e.button===2)rmb=false;if(e.button===0)fh=false;};
-onmousemove=e=>{if(rmb){yw-=e.movementX*.003;pt=Math.max(-1.4,Math.min(1.4,pt-e.movementY*.003));}};
-
-const keys={};
-onkeydown=e=>{
-  const k=e.code;keys[k]=true;
-  if(k>='Digit1'&&k<='Digit8')setW(+k[5]-1);
-  if(k==='Space'){
-    if(tryHackJump())return;
-    if(gr&&!drvCar&&pStun<=0){vy=11;gr=false;snd('jump');}
-  }
-  if(k==='KeyE'){if(!tryInteract())hit();}
-  if(k==='KeyF')toggleCar();
-};
-onkeyup=e=>keys[e.code]=false;
-
-let jx=0,jz=0,jid=null,lookId=null,lx=0,ly=0;
-const joy=document.getElementById('joy'),stick=document.getElementById('stick');
-function updJoy(t){
-  const r=joy.getBoundingClientRect(),cx=r.left+46,cy=r.top+46;
-  let dx=t.clientX-cx,dy=t.clientY-cy,d=Math.hypot(dx,dy);
-  if(d>34){dx=dx/d*34;dy=dy/d*34;}
-  stick.style.transform=`translate(${dx}px,${dy}px)`;
-  const nx=dx/34,nz=dy/34;
-  jx=Math.abs(nx)<0.18?0:nx;
-  jz=Math.abs(nz)<0.18?0:nz;
-}
-joy.addEventListener('touchstart',e=>{
-  e.preventDefault();
-  if(jid===null){const t=e.changedTouches[0];jid=t.identifier;updJoy(t);}
-},{passive:false});
-joy.addEventListener('touchmove',e=>{
-  e.preventDefault();
-  for(const t of e.changedTouches)if(t.identifier===jid){updJoy(t);break;}
-},{passive:false});
-const endJoy=e=>{
-  for(const t of e.changedTouches)if(t.identifier===jid){jid=null;jx=0;jz=0;stick.style.transform='translate(0,0)';break;}
-};
-joy.addEventListener('touchend',endJoy);
-joy.addEventListener('touchcancel',endJoy);
-
-document.addEventListener('touchstart',e=>{
-  if(e.target.closest('#joy,#mBtns,#bar,.topBtns,#msnModal,#hackModal'))return;
-  if(lookId===null){const t=e.changedTouches[0];lookId=t.identifier;lx=t.clientX;ly=t.clientY;}
-},{passive:true});
-document.addEventListener('touchmove',e=>{
-  for(const t of e.changedTouches)if(t.identifier===lookId){
-    yw-=(t.clientX-lx)*.005;pt=Math.max(-1.4,Math.min(1.4,pt-(t.clientY-ly)*.005));
-    lx=t.clientX;ly=t.clientY;break;
-  }
-},{passive:true});
-const endLook=e=>{for(const t of e.changedTouches)if(t.identifier===lookId){lookId=null;break;}};
-document.addEventListener('touchend',endLook);
-document.addEventListener('touchcancel',endLook);
-
-document.getElementById('bCar').ontouchstart=e=>{e.preventDefault();toggleCar();};
-document.getElementById('bHit').ontouchstart=e=>{e.preventDefault();if(!tryInteract()){fh=true;hit();}};
-document.getElementById('bHit').ontouchend=()=>fh=false;
-document.getElementById('bJmp').ontouchstart=e=>{e.preventDefault();if(tryHackJump())return;if(gr&&!drvCar&&pStun<=0){vy=11;gr=false;snd('jump');}};
 const projs=[],booms=[];
 function boom(pos,rad,dmg,fromPlayer){
   snd('boom');
@@ -616,7 +637,6 @@ function hit(){
     projs.push({m,vel:dir.multiplyScalar(stats.spd),dmg:stats.dmg,fromP:true,exp:!!stats.exp,stun:!!stats.stun,life:1.8});
   }
 }
-
 const rCtx=document.getElementById('radar').getContext('2d');
 function drawRadar(){
   rCtx.clearRect(0,0,108,108);
@@ -864,8 +884,6 @@ function loop(now){
     if(medCd>0)medCd-=dt;
     else if(hp<100&&pP.distanceTo(medStand.position)<2.6){medCd=12;setHp(100);snd('cash');showNote('Здоровье восстановлено!');}
   }
-
-
   let seesPlayer=false;
   bots.forEach(b=>{
     if(b.dead)return;
@@ -1050,4 +1068,7 @@ loop(performance.now());
 </script>
 </body>
 </html>
+
+
+
 
