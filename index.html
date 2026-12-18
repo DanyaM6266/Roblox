@@ -62,7 +62,7 @@ body{margin:0;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;backgr
     <span class="moneyTxt">Деньги: $<span id="money">0</span></span>
   </div>
   <div id="msn" style="color:#38bdf8;font-weight:700;margin-top:4px">Город • Открой «🎯 Миссии»</div>
-  <div class="hintTxt">1..8-Оружие, WASD, ПКМ-Обзор, ЛКМ/E-Атака, F-Авто</div>
+  <div class="hintTxt">1..8-Оружие, WASD, Мышь-Обзор, ЛКМ/E-Атака, F-Авто</div>
 </div>
 <div class="topBtns">
   <button id="fsBtn" class="glass tBtn">⛶ Экран</button>
@@ -207,7 +207,6 @@ function spwCar(x,z,dir,col,maxSpd=32,isSport=false){
   if(isSport)g.add(bx(2.5,.2,.5,0x111827,0,1.35,2.2));
   wAdd(g);cars.push({g,dir,spd:26,maxSpd,drv:false});
 }
-
 function buildWorld(loc){
   curLoc=loc;
   while(worldGrp.children.length)worldGrp.remove(worldGrp.children[0]);
@@ -497,8 +496,7 @@ function toggleCar(){
       drvCar=c;c.drv=true;carSpd=0;pP.visible=false;yw=c.g.rotation.y;snd('car');
       if(chasePending){
         chasePending=false;setWnt(5);
-        for(let i=0;i<6;i++)spwBot('cop',pP.x+(Math.random()-.5)*25,pP.z+12+Math.random()*15);
-        showNote('🚨 ТРЕВОГА ★★★★★! Копы на хвосте — гони по трассе 1 км!');
+        showNote('🚨 ТРЕВОГА ★★★★★! Полиция и спецназ уже выехали — гони по трассе 1 км!');
       }else showNote('Вы сели за руль! WASD/Джойстик — Езда, F — Выйти');
     }
   }
@@ -538,9 +536,19 @@ function tryInteract(){
 }
 
 oncontextmenu=e=>e.preventDefault();
-onmousedown=e=>{if(e.target.closest('#bar,#joy,#mBtns,.topBtns,#msnModal,#hackModal'))return;if(e.button===2)rmb=true;if(e.button===0){fh=true;hit();}};
+onmousedown=e=>{
+  if(e.target.closest('#bar,#joy,#mBtns,.topBtns,#msnModal,#hackModal'))return;
+  if(ren.domElement.requestPointerLock&&document.pointerLockElement!==ren.domElement)ren.domElement.requestPointerLock();
+  if(e.button===2)rmb=true;
+  if(e.button===0){fh=true;hit();}
+};
 onmouseup=e=>{if(e.button===2)rmb=false;if(e.button===0)fh=false;};
-onmousemove=e=>{if(rmb){yw-=e.movementX*.003;pt=Math.max(-1.4,Math.min(1.4,pt-e.movementY*.003));}};
+onmousemove=e=>{
+  if(rmb||document.pointerLockElement===ren.domElement){
+    yw-=e.movementX*.003;
+    pt=Math.max(-1.4,Math.min(1.4,pt-e.movementY*.003));
+  }
+};
 
 const keys={};
 onkeydown=e=>{
@@ -950,7 +958,7 @@ function loop(now){
     b.hpBg.lookAt(cam.position);b.hpFill.lookAt(cam.position);
     if(b.stun>0){b.stun-=dt;return;}
     const dist=Math.hypot(b.g.position.x-pP.x,b.g.position.z-pP.z);
-    if(!b.ang&&b.tag&&dist<15)b.ang=true;
+    if(!b.ang&&b.tag&&cw>=2&&dist<22)b.ang=true;
 
     if(b.ang&&dist<45){
       if(dist<35)seesPlayer=true;
@@ -964,7 +972,7 @@ function loop(now){
           const m=new THREE.Mesh(new THREE.SphereGeometry(.11,6,6),new THREE.MeshBasicMaterial({color:0xef4444}));
           m.position.copy(b.g.position).setY(1.5);worldGrp.add(m);
           const aimDir=pP.clone().setY(1.3).sub(m.position).normalize();
-          projs.push({m,vel:aimDir.multiplyScalar(55),dmg:b.role==='swat'?17:11,fromP:false,life:1.3});
+          projs.push({m,vel:aimDir.multiplyScalar(55),dmg:b.role==='swat'?17:5,fromP:false,life:1.3});
         }else if(dist<3.2){b.cd=1.1;dmgPlayer(6);}
       }
     }else{
@@ -1087,6 +1095,14 @@ function loop(now){
   for(let i=projs.length-1;i>=0;i--){
     const p=projs[i];p.life-=dt;p.m.position.addScaledVector(p.vel,dt);
     let hitObj=p.life<=0||p.m.position.y<=0;
+    if(!hitObj&&p.m.position.y<6.5){
+      for(let j=0;j<cols.length;j++){
+        const c=cols[j];
+        if(Math.abs(p.m.position.x-c.x)<c.rx-0.4&&Math.abs(p.m.position.z-c.z)<c.rz-0.4){
+          hitObj=true;break;
+        }
+      }
+    }
     if(p.fromP){
       bots.forEach(b=>{
         if(!b.dead){
@@ -1128,17 +1144,6 @@ loop(performance.now());
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
 
 
 
