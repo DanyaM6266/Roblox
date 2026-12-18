@@ -72,40 +72,30 @@ body{margin:0;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;backgr
 <div id="msnModal">
   <div class="glass mCard">
     <h3>❄️ Миссия 1: Зимний Банк</h3>
-    <p>Зимняя локация: убей охрану → наведи любую пушку на сотрудника за ключ-картой → лабиринт → сейф (10 сек, тяжёлая сумка) → сядь в авто и гони 1 км.<br><b style="color:#4ade80">Награда: $120 000</b></p>
+    <p>Зимняя карта: устрани охрану → забери карту у кассира → лабиринт → сейф (10 сек) → гони по трассе 1 км.<br><b style="color:#4ade80">Награда: $120 000</b></p>
     <button class="mGo" id="startBankBtn">❄️ Начать Зимний Банк</button>
     <h3 style="color:#facc15">⭐ Миссия 2: Охота за звёздами</h3>
-    <p>Найди пропавшего диспетчера в городе, застрели его и выживи при 5★ тревоге.<br><b style="color:#4ade80">Награда: $50 000</b></p>
-    <button class="mGo" id="startHuntBtn" style="background:linear-gradient(90deg,#d97706,#dc2626)">⭐ Начать Охоту за звёздами</button>
+    <p>Найди диспетчера в городе, устрани цель и уйди от 5★ погони.<br><b style="color:#4ade80">Награда: $50 000</b></p>
+    <button class="mGo" id="startHuntBtn" style="background:linear-gradient(90deg,#d97706,#dc2626)">⭐ Начать Охоту</button>
     <h3 style="color:#c084fc">💎 Миссия 3: Кристаллы</h3>
-    <p>Ювелирный в городе: убей охрану → разбей витрину → наведи пушку на сотрудника за ключ-картой → зачисти кабинет камер → взломай ПК (прыжок на ❗) → сядь в спорткар и гони 1 км.<br><b style="color:#4ade80">Награда: $90 000</b></p>
-    <button class="mGo" id="startGemBtn" style="background:linear-gradient(90deg,#7e22ce,#db2777)">💎 Начать миссию Кристаллы</button>
+    <p>Ювелирный: нейтрализуй охрану → разбей витрину → забери карту → кабинет камер → взломай ПК (прыжок на ❗) → гони 1 км.<br><b style="color:#4ade80">Награда: $90 000</b></p>
+    <button class="mGo" id="startGemBtn" style="background:linear-gradient(90deg,#7e22ce,#db2777)">💎 Начать Кристаллы</button>
     <button class="mCls" id="closeMsnBtn">Закрыть</button>
   </div>
 </div>
 <div id="hackModal">
   <div class="glass mCard">
-    <h3 style="color:#facc15">💻 Взлом терминала охраны</h3>
-    <p>Нажми <b>ПРЫЖОК (Пробел)</b> ровно в тот момент, когда загорится <b>❗</b>!</p>
+    <h3 style="color:#facc15">💻 Взлом терминала</h3>
+    <p>Нажми <b>ПРЫЖОК</b>, когда появится <b>❗</b>!</p>
     <div id="hackIcon" style="font-size:56px;margin:16px 0;height:72px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);border-radius:12px">⏳</div>
     <button class="mGo" id="hackJumpBtn" style="background:#eab308;color:#000">🦘 ПРЫГНУТЬ (ВЗЛОМ)</button>
   </div>
 </div>
-<div id="hpBox" class="glass">
-  <div class="hpTop"><span>✚ Здоровье</span><span id="hpTxt">100</span></div>
-  <div id="hpBg"><div id="hpBar"></div></div>
-</div>
-<div id="star">★☆☆☆☆</div>
-<canvas id="radar" width="108" height="108"></canvas>
+<div id="hpBox" class="glass"><div class="hpTop"><span>✚ Здоровье</span><span id="hpTxt">100</span></div><div id="hpBg"><div id="hpBar"></div></div></div>
+<div id="star">★☆☆☆☆</div><canvas id="radar" width="108" height="108"></canvas>
 <div id="bar">
-  <div class="slot act" id="w0">1.Кулаки</div>
-  <div class="slot" id="w1">2.Меч</div>
-  <div class="slot lock" id="w2">3.Пистолет(2)</div>
-  <div class="slot lock" id="w3">4.Узи(5)</div>
-  <div class="slot lock" id="w4">5.Дробовик(9)</div>
-  <div class="slot lock" id="w5">6.Бластер(14)</div>
-  <div class="slot lock" id="w6">7.☢ РПГ-7($200000)</div>
-  <div class="slot lock" id="w7">8.⚡ Шокер(Коп)</div>
+  <div class="slot act" id="w0">1.Кулаки</div><div class="slot" id="w1">2.Меч</div><div class="slot lock" id="w2">3.Пистолет(2)</div><div class="slot lock" id="w3">4.Узи(5)</div>
+  <div class="slot lock" id="w4">5.Дробовик(9)</div><div class="slot lock" id="w5">6.Бластер(14)</div><div class="slot lock" id="w6">7.☢ РПГ($200000)</div><div class="slot lock" id="w7">8.⚡ Шокер</div>
 </div>
 <div id="joy"><div id="stick"></div></div>
 <div id="mBtns"><div class="mBtn" id="bCar">АВТО</div><div class="mBtn" id="bHit">УДАР</div><div class="mBtn" id="bJmp">ПРЫЖОК</div></div>
@@ -228,7 +218,6 @@ function buildWorld(loc){
   wAdd(bx(160,.06,16,0x37474f,0,.03,-72),bx(160,.06,16,0x37474f,0,.03,72),bx(16,.06,160,0x37474f,-72,.03,0),bx(16,.06,160,0x37474f,72,.03,0));
   for(let i=-64;i<=64;i+=12){wAdd(bx(5,.08,.4,0xffeb3b,i,.04,-72),bx(5,.08,.4,0xffeb3b,i,.04,72),bx(.4,.08,5,0xffeb3b,-72,.04,i),bx(.4,.08,5,0xffeb3b,72,.04,i));}
 
-  // Прямая скоростная трасса длиной 1 км (1000 м на север)
   wAdd(bx(22,.08,1010,isWin?0x475569:0x1e293b,0,.04,-580));
   for(let z=-90;z>=-1070;z-=20)wAdd(bx(.5,.1,8,0xfacc15,0,.06,z));
   evacZone=new THREE.Group();evacZone.position.set(0,0,-1075);evacZone.visible=false;
@@ -253,7 +242,6 @@ function buildWorld(loc){
     };
     shop(-36,-34,'24/7',150);shop(36,-34,'Банк',300);
 
-    // Ювелирный магазин с витриной кристаллов и кабинетом охраны (-36, 34)
     wAdd(bx(16,.1,18,0xf3e8ff,jwX,.05,jwZ),bx(17,1.2,19,0x7e22ce,jwX,6.4,jwZ),bx(8,1.1,.3,0xf0abfc,jwX,4.8,jwZ+9.1));
     addWall(16,6,.4,0xfaf5ff,jwX,3,jwZ-9);
     addWall(.4,6,18,0xfaf5ff,jwX-8,3,jwZ);
@@ -274,7 +262,6 @@ function buildWorld(loc){
     camPc=new THREE.Group();camPc.position.set(jwX-4,0,jwZ-6.5);
     camPc.add(bx(3.2,1,1.4,0x1e293b,0,.5,0),bx(1.4,.9,.15,0x38bdf8,0,1.45,0));wAdd(camPc);
 
-    // Спорткар (скорость 50) у входа в Ювелирный
     spwCar(jwX,jwZ+13,0,0xdb2777,50,true);
     wAdd(bx(10,5.5,9,0x37474f,gunX,2.75,gunZ),bx(11,1.2,10,0xb71c1c,gunX,6.1,gunZ),bx(2.4,3.2,.2,0x212121,gunX,1.6,gunZ+4.55),bx(6.8,1.1,.3,0xff5252,gunX,4.4,gunZ+4.6));
     cols.push({x:gunX,z:gunZ,rx:5.6,rz:5.1});
@@ -320,7 +307,6 @@ function buildWorld(loc){
     goldPile=bx(1.8,.9,1.4,0xfacc15,0,.6,0);safeGrp.add(goldPile);
     wAdd(safeGrp);cols.push({x:bxX-7.5,z:bxZ-12,rx:2.1,rz:1.8});
 
-    // Спорткар (скорость 50) у входа в Зимний Банк
     spwCar(bxX+6,bxZ+19,0,0x0284c7,50,true);
   }
 
@@ -452,12 +438,10 @@ function resetEntities(loc,isMsn=false){
   bots.length=0;projs.length=0;booms.length=0;chasePending=false;
   if(drvCar){drvCar.drv=false;drvCar=null;wp.visible=true;}
   setWnt(0);buildWorld(loc);
-  // На миссиях хулиганы НЕ спавнятся (bully=false)
   for(let i=0;i<10;i++)spwBot('civ',(Math.random()-.5)*120,(Math.random()-.5)*120,!isMsn&&i<2);
   if(!isMsn)for(let i=0;i<8;i++)spwBot('cop',(Math.random()-.5)*110,(Math.random()-.5)*110);
 }
 
-// Миссия 1: Зимний Банк
 document.getElementById('startBankBtn').onclick=()=>{
   if(scr<2){showNote('Сначала открой Пистолет (нужно 2 килла)!');return;}
   mModal.style.display='none';mType=1;mStep=1;aimT=0;hasCard=false;safeOpen=0;lootT=0;hasBag=false;
@@ -467,10 +451,9 @@ document.getElementById('startBankBtn').onclick=()=>{
   spwBot('cop',bxX+6,bxZ+2,false,'bankGuard');
   spwBot('cop',bxX-6,bxZ-8,false,'bankGuard');
   pP.set(0,0,22);yw=0;pt=0;setW(2);
-  showNote('❄️ Зимний Банк: убей охрану внутри, затем возьми ключ-карту!');
+  showNote('❄️ Зимний Банк: нейтрализуй охрану внутри, затем возьми карту!');
 };
 
-// Миссия 2: Охота за звёздами
 document.getElementById('startHuntBtn').onclick=()=>{
   if(scr<2){showNote('Сначала открой огнестрельное оружие (2 килла)!');return;}
   mModal.style.display='none';mType=2;mStep=1;hasBag=false;
@@ -479,7 +462,6 @@ document.getElementById('startHuntBtn').onclick=()=>{
   showNote('⭐ Охота за звёздами! Найди диспетчера (жёлтая метка)!');
 };
 
-// Миссия 3: Кристаллы
 document.getElementById('startGemBtn').onclick=()=>{
   if(scr<2){showNote('Сначала открой Пистолет (нужно 2 килла)!');return;}
   mModal.style.display='none';mType=3;mStep=1;aimT=0;hasCard=false;hasBag=false;
@@ -489,7 +471,7 @@ document.getElementById('startGemBtn').onclick=()=>{
   spwBot('cop',jwX,jwZ+1,false,'gemGuard');
   spwBot('cop',jwX-4,jwZ-5,false,'camGuard');
   pP.set(jwX,0,jwZ+18);yw=0;pt=0;setW(2);
-  showNote('💎 Кристаллы: зайди в Ювелирный и убей всех охранников!');
+  showNote('💎 Кристаллы: зайди в Ювелирный и нейтрализуй охрану!');
 };
 const pP=new THREE.Vector3(0,0,12);
 let hp=100,vY=0,vX=0,vZ=0,gr=true,yw=0,pt=0,sw=0,rmb=false,fh=false,pStun=0,drvCar=null,carSpd=0;
@@ -510,11 +492,10 @@ function toggleCar(){
     const c=cars.find(x=>x.g.position.distanceTo(pP)<6);
     if(c){
       drvCar=c;c.drv=true;carSpd=0;wp.visible=false;yw=c.g.rotation.y+Math.PI;snd('car');
-      // Копы спавнятся и начинают погоню именно когда ты садишься в машину!
       if(chasePending){
         chasePending=false;setWnt(5);
         for(let i=0;i<6;i++)spwBot('cop',pP.x+(Math.random()-.5)*25,pP.z+12+Math.random()*15);
-        showNote('🚨 ТРЕВОГА ★★★★★! Копы сели на хвост — гони по трассе 1 км!');
+        showNote('🚨 ТРЕВОГА ★★★★★! Копы на хвосте — гони по трассе 1 км!');
       }else showNote('Вы сели за руль! WASD-Езда, F-Выйти');
     }
   }
@@ -525,7 +506,7 @@ function tryHackJump(){
   if(hackReady){
     hackOpen=false;document.getElementById('hackModal').style.display='none';
     mStep=6;chasePending=true;if(evacZone)evacZone.visible=true;snd('cash');
-    showNote('💻 Двери открыты! Беги в спорткар у входа, чтобы оторваться от копов!');
+    showNote('💻 Двери открыты! Беги в спорткар у входа!');
   }else{
     hackT=0;snd('hurt');showNote('Рано! Жди значок ❗ на экране!');
   }
@@ -619,28 +600,23 @@ function dmgPlayer(d){
   const fl=document.getElementById('flash');fl.style.opacity=1;setTimeout(()=>fl.style.opacity=0,160);
 }
 
-// Спавн NPC с руками Roblox и полоской здоровья над головой
 function spwBot(role,x,z,bully=false,tag=''){
   const g=new THREE.Group();g.position.set(x,0,z);
   const col=role==='swat'?0x111827:role==='cop'?0x1565c0:bully?0xb71c1c:[0x43a047,0xfb8c00,0x8e24aa,0x00897b][Math.floor(Math.random()*4)];
   const armCol=role==='swat'?0x111827:role==='cop'?0x1565c0:0xffeb3b;
   const mood=role==='cop'||role==='swat'?'cop':bully?'angry':'smile';
-  // Полоска HP над головой
   const hpBg=bx(1.1,.13,.06,0x111827,0,2.72,0);
   const hpFill=bx(1.04,.09,.08,0x22c55e,0,2.72,0);
   g.add(
-    bx(.9,1.1,.5,col,0,1.15,0),
-    mkHead(mood),
-    bx(.32,.95,.32,armCol,-.65,1.15,0),
-    bx(.32,.95,.32,armCol,.65,1.15,0),
-    bx(.35,.65,.35,0x263238,-.22,.32,0),
-    bx(.35,.65,.35,0x263238,.22,.32,0),
+    bx(.9,1.1,.5,col,0,1.15,0),mkHead(mood),
+    bx(.32,.95,.32,armCol,-.65,1.15,0),bx(.32,.95,.32,armCol,.65,1.15,0),
+    bx(.35,.65,.35,0x263238,-.22,.32,0),bx(.35,.65,.35,0x263238,.22,.32,0),
     hpBg,hpFill
   );
   if(role==='cop'||role==='swat')g.add(bx(.7,.2,.7,0x0d47a1,0,2.42,0));
   worldGrp.add(g);
   const maxHp=role==='swat'?140:role==='cop'?90:70;
-  bots.push({g,hpFill,hpBg,role,bully,tag,hp:maxHp,maxHp,dead:false,picked:false,ang:bully||wnt>0||!!tag,dir:Math.random()*6.28,cd:0,stun:0});
+  bots.push({g,hpFill,hpBg,role,bully,tag,hp:maxHp,maxHp,dead:false,picked:false,ang:bully||wnt>0,dir:Math.random()*6.28,cd:0,stun:0});
 }
 
 function dmgBot(b,d){
@@ -667,7 +643,7 @@ function dmgDisp(d){
   if(dispHp<=0){
     dispNpc.rotation.x=Math.PI/2;dispNpc.position.y=.35;
     mStep=2;setWnt(5);
-    showNote('Диспетчер ликвидирован! ТРЕВОГА ★★★★★! Выживи и сбрось хвост!');
+    showNote('Цель устранена! ТРЕВОГА ★★★★★! Уйди от погони!');
   }
 }
 
@@ -686,6 +662,9 @@ function hit(){
     {cd:.50,rng:16,dmg:20,s:'taser',proj:true,col:0x29b6f6,spd:75,stun:true}
   ][cw];
   atkCd=stats.cd;sw=1;snd(stats.s);
+  if(stats.proj){
+    bots.forEach(b=>{if(!b.dead&&b.tag&&Math.hypot(b.g.position.x-pP.x,b.g.position.z-pP.z)<24)b.ang=true;});
+  }
   const dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pt,yw,0,'YXZ'));
   if(!stats.proj){
     bots.forEach(b=>{
@@ -823,14 +802,15 @@ function loop(now){
     });
     cam.position.set(pP.x,pP.y+2.1,pP.z);cam.rotation.set(pt,yw,0);
   }
+
   const mEl=document.getElementById('msn');
   const hasGun=cw>=2&&cw<=6;
   if(mType===1){
     if(mStep>=4&&safeDoor&&safeOpen<2.1){safeOpen+=dt*2.5;safeDoor.rotation.y=-safeOpen;}
     const aliveGuards=bots.filter(b=>b.tag==='bankGuard'&&!b.dead).length;
     if(mStep===1){
-      if(aliveGuards>0){mEl.style.color='#38bdf8';mEl.textContent=`Зимний Банк: убей охрану внутри (осталось ${aliveGuards})`;}
-      else{mStep=2;showNote('Охрана ликвидирована! Наведи любую пушку на сотрудника!');}
+      if(aliveGuards>0){mEl.style.color='#38bdf8';mEl.textContent=`Зимний Банк: нейтрализуй охрану (осталось ${aliveGuards})`;}
+      else{mStep=2;showNote('Охрана нейтрализована! Наведи любую пушку на сотрудника!');}
     }else if(mStep===2){
       if(pP.distanceTo(dirNpc.position)>6.5)mEl.textContent='Зимний Банк: подойди к сотруднику в холле';
       else if(!hasGun)mEl.textContent='Зимний Банк: достань любую пушку (слоты 3..7)';
@@ -869,7 +849,7 @@ function loop(now){
       }
     }
   }else if(mType===2){
-    if(mStep===1){mEl.style.color='#facc15';mEl.textContent='Охота за звёздами: найди диспетчера (жёлтая метка) и застрели!';}
+    if(mStep===1){mEl.style.color='#facc15';mEl.textContent='Охота за звёздами: найди диспетчера (жёлтая метка) и устрани!';}
     else if(mStep===2){
       if(wnt>0){mEl.style.color='#ef4444';mEl.textContent='ТРЕВОГА ★★★★★! Оторвись от полиции и сбрось звёзды!';}
       else{
@@ -883,7 +863,7 @@ function loop(now){
     const hallGuards=bots.filter(b=>b.tag==='gemGuard'&&!b.dead).length;
     const camGuards=bots.filter(b=>b.tag==='camGuard'&&!b.dead).length;
     if(mStep===1){
-      if(hallGuards>0){mEl.style.color='#c084fc';mEl.textContent=`Кристаллы: положи охрану в зале Ювелирного (осталось ${hallGuards})`;}
+      if(hallGuards>0){mEl.style.color='#c084fc';mEl.textContent=`Кристаллы: нейтрализуй охрану в зале (осталось ${hallGuards})`;}
       else{mStep=2;showNote('Охрана в зале повержена! Разбей витрину с кристаллами!');}
     }else if(mStep===2){
       if(gemGlass&&pP.distanceTo(gemGlass.position)<4.2){mEl.style.color='#facc15';mEl.textContent='Нажми [E] или [УДАР], чтобы разбить стекло витрины!';}
@@ -951,32 +931,43 @@ function loop(now){
     b.hpBg.lookAt(cam.position);b.hpFill.lookAt(cam.position);
     if(b.stun>0){b.stun-=dt;return;}
     const dist=Math.hypot(b.g.position.x-pP.x,b.g.position.z-pP.z);
-    if(b.ang&&dist<65){
-      if(dist<42)seesPlayer=true;
+    if(!b.ang&&b.tag&&dist<13)b.ang=true;
+
+    if(b.ang&&dist<45){
+      if(dist<35)seesPlayer=true;
       const toP=pP.clone().sub(b.g.position).setY(0).normalize();
       b.g.rotation.y=Math.atan2(toP.x,toP.z);
-      if(dist>3.5)b.g.position.addScaledVector(toP,(b.role==='cop'||b.role==='swat'?10:8)*dt);
+      if(dist>4.5)b.g.position.addScaledVector(toP,(b.role==='cop'||b.role==='swat'?10:8)*dt);
       b.cd-=dt;
       if(b.cd<=0){
         if(b.role==='cop'||b.role==='swat'){
-          b.cd=b.role==='swat'?.55:.85;snd('gun');
+          b.cd=b.role==='swat'?.85:1.35;snd('gun');
           const m=new THREE.Mesh(new THREE.SphereGeometry(.11,6,6),new THREE.MeshBasicMaterial({color:0xef4444}));
           m.position.copy(b.g.position).setY(1.5);worldGrp.add(m);
           const aimDir=pP.clone().setY(1.3).sub(m.position).normalize();
-          projs.push({m,vel:aimDir.multiplyScalar(60),dmg:b.role==='swat'?14:9,fromP:false,life:1.4});
-        }else if(dist<3.2){b.cd=.9;dmgPlayer(10);}
+          projs.push({m,vel:aimDir.multiplyScalar(55),dmg:b.role==='swat'?7:4,fromP:false,life:1.3});
+        }else if(dist<3.2){b.cd=1.1;dmgPlayer(6);}
       }
     }else{
       b.g.position.x+=Math.sin(b.dir)*4*dt;b.g.position.z+=Math.cos(b.dir)*4*dt;
       b.g.rotation.y=b.dir;
       if(Math.abs(b.g.position.x)>82||Math.abs(b.g.position.z)>82||Math.random()<.01)b.dir+=2.2;
     }
+
+    cols.forEach(c=>{
+      const dx=b.g.position.x-c.x,dz=b.g.position.z-c.z;
+      if(Math.abs(dx)<c.rx&&Math.abs(dz)<c.rz){
+        if(c.rx-Math.abs(dx)<c.rz-Math.abs(dz))b.g.position.x=c.x+Math.sign(dx)*c.rx;
+        else b.g.position.z=c.z+Math.sign(dz)*c.rz;
+      }
+    });
   });
 
   if(mType===2&&mStep===1&&dispNpc){
     const dToP=pP.clone().sub(dispNpc.position).setY(0);
     if(dToP.length()<35){dToP.normalize();dispNpc.rotation.y=Math.atan2(dToP.x,dToP.z);}
   }
+
   if(wnt>0){
     const stEl=document.getElementById('star');
     if(!seesPlayer&&!onHwy){
@@ -986,7 +977,6 @@ function loop(now){
     }else{lostT=0;stEl.classList.remove('blink');}
   }
 
-  // Патрульные машины (скорость 30) преследуют игрока даже на трассе
   copCars.forEach(cc=>{
     if(wnt>=1||cc.act){
       const trg=onHwy?new THREE.Vector3(pP.x+(cc.home.x>0?3:-3),0,pP.z+14):cc.trg;
@@ -999,7 +989,6 @@ function loop(now){
     }
   });
 
-  // Грузовики SWAT (скорость 25)
   swatVans.forEach(v=>{
     if(wnt>=3||v.act){
       const trg=onHwy?new THREE.Vector3(pP.x+(v.home.x>0?4:-4),0,pP.z+18):v.trg;
@@ -1012,7 +1001,6 @@ function loop(now){
     }
   });
 
-  // Танки (скорость 20)
   tanks.forEach(tk=>{
     if(!tk.g.visible)return;
     const d=pP.clone().sub(tk.g.position).setY(0);const dist=d.length();d.normalize();
@@ -1028,7 +1016,6 @@ function loop(now){
     }
   });
 
-  // Вертолёты (скорость 40)
   helis.forEach((h,idx)=>{
     if(!h.g.visible)return;
     h.rot.rotation.y+=dt*22;
@@ -1045,7 +1032,6 @@ function loop(now){
     }
   });
 
-  // Истребители (скорость 100)
   jets.forEach((j,idx)=>{
     if(!j.g.visible)return;
     j.ang+=dt*1.55;
@@ -1061,6 +1047,7 @@ function loop(now){
       projs.push({m,vel:aimDir.multiplyScalar(70),dmg:40,fromP:false,exp:true,life:1.6});
     }
   });
+
   if(amb&&ambS.act&&ambS.trg){
     const d=ambS.trg.g.position.clone().sub(amb.position);
     if(d.length()>3.5){d.normalize();amb.position.addScaledVector(d,14*dt);amb.rotation.y=Math.atan2(d.x,d.z)+Math.PI;}
@@ -1078,7 +1065,6 @@ function loop(now){
     }
   });
 
-  // Полёт снарядов с точным хитбоксом по горизонтали и высоте тела (0..2.5м)
   for(let i=projs.length-1;i>=0;i--){
     const p=projs[i];p.life-=dt;p.m.position.addScaledVector(p.vel,dt);
     let hitObj=p.life<=0||p.m.position.y<=0;
@@ -1122,4 +1108,3 @@ loop();
 </script>
 </body>
 </html>
-
